@@ -153,9 +153,9 @@
 .timeline-strip{display:inline-flex;align-items:center;border:1px solid #1f5f85;background:#327aa3;color:#fff;border-radius:5px;padding:7px 10px;font-size:11px;max-width:100%}
 .timeline-strip.timeline-conflict{background:#b94c41;border-color:#92372f}
 .timeline-drop-active{outline:2px solid #4b9cc1;outline-offset:2px}
-.timeline-delete{background:#fff7f7;border-color:#deb6b6;color:#813b3b}
-.timeline-delete .note{color:inherit}
-.timeline-delete.timeline-drop-active{outline-color:#b45353;background:#ffe7e7}
+.departure-menu{position:fixed;z-index:1000;display:grid;gap:8px;width:min(240px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:12px;border:1px solid #cbdce8;border-radius:10px;background:#fff;box-shadow:0 5px 20px #20394c33}
+.departure-menu strong{overflow-wrap:anywhere}
+.departure-menu .btn{text-align:left}
 .timeline-drag-ghost{position:fixed;z-index:10000;pointer-events:none;background:#327aa3;color:#fff;padding:7px 10px;border-radius:5px;box-shadow:0 3px 10px #0003;font-size:12px;white-space:nowrap}
 .timeline-dragging{opacity:.22}
 .timeline-drag-ghost{left:0;top:0;display:flex;align-items:center;padding:0 5px;border:1px solid #1f5f85;will-change:transform;box-shadow:0 3px 8px #0003;font-size:10px;overflow:visible}
@@ -178,8 +178,7 @@
 .schedule-entry-fields .field.schedule-clock{flex:0 0 137px}
 .schedule-entry-fields .field.schedule-formation{flex:1 1 145px}
 .schedule-entry-fields input[type=time]{font-variant-numeric:tabular-nums}
-.schedule-entry .schedule-remove,.schedule-entry .schedule-duplicate{flex:none;margin-bottom:1px}
-.schedule-entry .schedule-duplicate{white-space:nowrap}
+.schedule-menu-trigger{flex:none;margin-bottom:1px}
 .schedule-clock .schedule-time-input{font-variant-numeric:tabular-nums;letter-spacing:.08em}
 .schedule-entry-note{display:flex;gap:14px;flex-wrap:wrap;color:#74889a;font-size:11px;margin-top:6px}
 .schedule-entry-note .scheduled{color:#176a4b;font-weight:750}
@@ -1210,22 +1209,21 @@ function renderSchedulerTimeline(audit,preset){
    const startText=E.clockString(absoluteStart);
    const endText=E.clockString(absoluteStart+s.duration);
    const title=`${s.exp.name}  ${startText}〜${endText}  ${s.row.fleetId?(fleetById(s.row.fleetId)?.name||'編成不明'):'編成未割当'}`;
-   if(relativeEnd>relativeStart)result+=`<div class="timeline-bar ${s.exp.monthly?'timeline-monthly ':''}${timelineOverlap(s,audit.runs)?'timeline-conflict':''}" data-drag-sid="${esc(s.id)}" data-pid="${esc(preset.id)}" data-relative="${relativeStart}" title="${esc(title)}" style="left:${relativeStart/14.4}%;width:${(relativeEnd-relativeStart)/14.4}%"><span>${esc(s.exp.name)}</span></div>`;
+   if(relativeEnd>relativeStart)result+=`<div class="timeline-bar ${s.exp.monthly?'timeline-monthly ':''}${timelineOverlap(s,audit.runs)?'timeline-conflict':''}" data-drag-sid="${esc(s.id)}" data-pid="${esc(preset.id)}" data-relative="${relativeStart}" tabindex="-1" title="${esc(title)}" style="left:${relativeStart/14.4}%;width:${(relativeEnd-relativeStart)/14.4}%"><span>${esc(s.exp.name)}</span></div>`;
   }
   return result;
  };
  const startLabel=E.clockString(base),endLabel=E.clockString(base+1440);
  const unassigned=audit.runs.filter(s=>!timelineAssigned(s));
  const overflow=audit.runs.filter(s=>timelineAssigned(s)&&Math.max(0,Number(s.dayOffset)||0)>0);
- const strip=s=>`<div class="timeline-strip ${s.exp.monthly?'timeline-monthly ':''}${timelineOverlap(s,audit.runs)?'timeline-conflict':''}" data-drag-sid="${esc(s.id)}" data-pid="${esc(preset.id)}" title="${esc(s.exp.name)}">${esc(s.exp.name)}${overflow.includes(s)?'（翌運用日）':''}</div>`;
+ const strip=s=>`<div class="timeline-strip ${s.exp.monthly?'timeline-monthly ':''}${timelineOverlap(s,audit.runs)?'timeline-conflict':''}" data-drag-sid="${esc(s.id)}" data-pid="${esc(preset.id)}" tabindex="-1" title="${esc(s.exp.name)}">${esc(s.exp.name)}${overflow.includes(s)?'（翌運用日）':''}</div>`;
  return `<section class="panel section"><div class="sectionhead"><div><h2>遠征タイムライン</h2><p>1日の範囲：${esc(startLabel)} 〜 ${esc(endLabel)}。左端が基準時刻、右端が翌日の基準時刻です。</p></div></div>
  ${audit.hard.filter(message=>message.startsWith('同じ遠征')).map(message=>`<div class="warning">${esc(message)}</div>`).join('')}
  <div class="timeline-head"><span></span><div class="timeline-hours">${hours.map(x=>{const t=E.clockString(base+x*60);return `<span title="${esc(t)}">${esc(t.slice(0,5))}</span>`}).join('')}</div></div>
  ${[2,3,4].map(slot=>`<div class="timeline-row"><div class="timeline-label">第${slot}艦隊</div><div class="timeline-track" data-drop-slot="${slot}" data-pid="${esc(preset.id)}">${bars(slot)}</div></div>`).join('')}
  <h3 style="margin-top:15px">未割当の遠征</h3><div class="timeline-unassigned" data-drop-slot="" data-pid="${esc(preset.id)}">${unassigned.length?unassigned.map(strip).join(''):`<span class="note">${audit.runs.length?'ここへドラッグすると割当を解除します。':'未割当の遠征はありません。'}</span>`}</div>
  ${overflow.length?`<h3>表示範囲外の遠征</h3><div class="timeline-unassigned">${overflow.map(strip).join('')}</div>`:''}
- ${audit.runs.length?`<div class="timeline-unassigned timeline-delete" data-drop-slot="delete" data-pid="${esc(preset.id)}"><strong>予定を削除</strong><span class="note">ここに落とすと、確認後にこの遠征を1回分削除します。</span></div>`:''}
- ${audit.runs.length?`<p class="note">青：通常遠征 ／ 紫：月次遠征 ／ 赤：重複</p><p class="note">遠征バーをドラッグして艦隊・出発時刻を変更できます（5分刻み）。未割当に戻しても遠征回数は維持します。赤色は同じ艦隊枠での重複、または同じ遠征の時間重複です。斜線は触れない時間帯です。重複・基準時刻越えは警告のみで登録可能です。</p>`:'<p class="note">遠征を追加すると、ここに配置できます。</p>'}</section>`;
+ ${audit.runs.length?`<p class="note">青：通常遠征 ／ 紫：月次遠征 ／ 赤：重複</p><p class="note">遠征バーをドラッグして艦隊・出発時刻を変更できます（5分刻み）。右クリック、または予定行の「…」で複製・使用編成の変更・削除ができます。未割当に戻しても遠征回数は維持します。赤色は同じ艦隊枠での重複、または同じ遠征の時間重複です。斜線は触れない時間帯です。重複・基準時刻越えは警告のみで登録可能です。</p>`:'<p class="note">遠征を追加すると、ここに配置できます。</p>'}</section>`;
 }
 function renderScheduleEntry(p,s){
  const exp=s.exp,row=s.row;
@@ -1251,8 +1249,7 @@ function renderScheduleEntry(p,s){
  ${selectField('艦隊枠',[{value:'',label:'未割当'},{value:'2',label:'第2艦隊'},{value:'3',label:'第3艦隊'},{value:'4',label:'第4艦隊'}],s.slot||'',`data-change="schedule" data-field="slot" ${attr}`,'medium')}
  <div class="field schedule-clock"><label>開始時刻（4桁）</label><input type="text" inputmode="numeric" pattern="[0-9]{3,4}" class="schedule-time-input" placeholder="0830" maxlength="4" autocomplete="off" value="${E.departureDigits(s,base)}" data-change="schedule" data-field="start" ${attr}></div>
  <div class="field schedule-formation"><label>使用編成</label><select data-change="schedule" data-field="formationId" ${attr}>${fleetOptions(row.fleetId)}</select></div>
- ${button('schedule-duplicate','遠征複製','btn tiny schedule-duplicate',attr)}
- ${button('schedule-remove','削除','btn tiny danger schedule-remove',attr)}
+ ${button('schedule-menu','…','btn schedule-menu-trigger',`${attr} aria-label="予定の操作" aria-expanded="false"`)}
  </div>
  <div class="schedule-entry-note"><span>${esc(expeditionDuration(s.duration))} / 回</span>${startDayNote}<span class="${assigned?'scheduled':'unplaced'}">${esc(end)}</span>${issue?.hard.length?`<span class="warning">要確認：${esc(issue.hard.join(' '))}</span>`:''}${drumWarning?`<span class="warning">${esc(drumWarning)}</span>`:''}${formationWarning?'<span class="warning">使用編成が隻数・艦種の条件に一致しません。</span>':''}</div>
  <div class="entry-sub">
@@ -1605,7 +1602,40 @@ function findRow(el){const ds=el.dataset;const arr=ds.scope==='monthly'?state.mo
 function removeFleetRefs(id){for(const p of state.presets)for(const row of p.rows)if(row.fleetId===id)row.fleetId='';for(const row of state.monthlyRows)if(row.fleetId===id)row.fleetId='';}
 function addFleet(){const f={id:uid(),name:`編成${state.fleets.length+1}`,ships:[],extraEquipment:{}};state.fleets.push(f);ui.selectedFleet=f.id;}
 function newShip(){return {id:uid(),shipId:'',overrides:{},level:99,married:false,kira:false,items:[]}}
+function closeDepartureMenu(restoreFocus=false){
+ const menu=one('.departure-menu');if(!menu)return;
+ const trigger=menu.trigger;
+ if(trigger.hasAttribute('aria-expanded'))trigger.setAttribute('aria-expanded','false');
+ menu.remove();
+ if(restoreFocus)trigger.focus({preventScroll:true});
+}
+function openDepartureMenu(trigger,sid,x,y){
+ closeDepartureMenu();
+ const p=presetById(trigger.dataset.pid),run=p&&scheduleRows(p).find(s=>s.id===sid);
+ if(!run)return;
+ const attr=`data-pid="${esc(p.id)}" data-sid="${esc(run.id)}"`;
+ const menu=document.createElement('div');
+ menu.className='departure-menu';
+ menu.trigger=trigger;
+ menu.setAttribute('role','group');
+ menu.setAttribute('aria-label','予定の操作');
+ menu.innerHTML=`<strong>${esc(run.exp.name)}</strong>
+ ${button('schedule-duplicate','予定を複製','btn',attr)}
+ <label class="field">使用編成を変更<select data-change="schedule" data-field="formationId" ${attr}>${fleetOptions(run.row.fleetId)}</select></label>
+ ${button('schedule-remove','予定を削除','btn danger',attr)}`;
+ one('#app').append(menu);
+ menu.style.left=Math.max(8,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';
+ menu.style.top=Math.max(8,Math.min(y,innerHeight-menu.offsetHeight-8))+'px';
+ if(trigger.hasAttribute('aria-expanded'))trigger.setAttribute('aria-expanded','true');
+ menu.querySelector('button').focus({preventScroll:true});
+}
 function handleClick(e){
+ const menu=one('.departure-menu');
+ if(menu&&!menu.contains(e.target)){
+  const sameTrigger=e.target.closest('[data-action="schedule-menu"]')===menu.trigger;
+  closeDepartureMenu();
+  if(sameTrigger)return;
+ }
  const shipDialog=e.target.closest('.ship-picker-dialog');if(shipDialog&&e.target===shipDialog){const r=shipDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){shipDialog.close();return;}}
  const catalogTrack=e.target.closest('.timeline-track');
  if(catalogTrack&&ui.catalogExp&&!e.target.closest('[data-drag-sid]')){
@@ -1735,13 +1765,18 @@ function handleClick(e){
  if(a==='schedule-away-remove'){
   update(()=>{const p=presetById(d.pid);if(p&&Array.isArray(p.unavailablePeriods))p.unavailablePeriods.splice(Number(d.index),1);});return;
  }
+ if(a==='schedule-menu'){const rect=b.getBoundingClientRect();openDepartureMenu(b,d.sid,rect.left,rect.bottom+4);return;}
  if(a==='schedule-duplicate'){
   const p=presetById(d.pid);
   if(p&&duplicateScheduleDeparture(p,d.sid))update(()=>{});
   return;
  }
  if(a==='schedule-reset-offset'){update(()=>{const p=presetById(d.pid);const entry=p?.schedule?.find(x=>x.id===d.sid);if(entry)entry.dayOffset=0;});return}
- if(a==='schedule-remove'){const p=presetById(d.pid);if(p&&removeScheduleDeparture(p,d.sid))update(()=>{});return}
+ if(a==='schedule-remove'){
+  const p=presetById(d.pid),run=p&&scheduleRows(p).find(x=>x.id===d.sid);
+  if(run&&confirm(`「${run.exp.name}」の予定を1回分削除しますか？`)&&removeScheduleDeparture(p,d.sid))update(()=>{});
+  return;
+ }
  update(()=>{
   if(a==='add-preset'||a==='clone-preset'){
    const current=presetById(ui.selectedPreset);
@@ -1876,6 +1911,7 @@ document.addEventListener('input',e=>{
  const picker=e.target.closest('.exp-picker');refreshExpeditionList(picker);picker.querySelector('.exp-picker-results').scrollTop=0;
 });
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&one('.departure-menu')){closeDepartureMenu(true);e.preventDefault();return;}
  const shipDialog=e.target.closest('.ship-picker-dialog[open]');if(shipDialog){if(e.key==='Enter'&&e.target.id==='ship-picker-query'&&!e.isComposing){e.preventDefault();shipDialog.querySelector('.ship-choice')?.click();}return;}
  const picker=e.target.closest('.exp-picker[open]');if(!picker)return;
  if(e.key==='Escape'){e.preventDefault();picker.open=false;picker.querySelector('summary')?.focus();return;}
@@ -1959,6 +1995,13 @@ document.addEventListener('drop',event=>{
 });
 document.addEventListener('dragend',clearPatternDrag);
 document.addEventListener('click',handleClick);
+document.addEventListener('contextmenu',e=>{
+ const trigger=e.target.closest('[data-drag-sid]');
+ if(!trigger){if(!e.target.closest('.departure-menu'))closeDepartureMenu();return;}
+ e.preventDefault();
+ const rect=trigger.getBoundingClientRect();
+ openDepartureMenu(trigger,trigger.dataset.dragSid,e.clientX||rect.left,e.clientY||rect.bottom);
+});
 document.addEventListener('change',e=>{if(e.target.id==='ship-picker-landing-craft')ui.landingCraftOnly=e.target.checked;
  if(e.target.id==='ship-picker-type'||e.target.id==='ship-picker-landing-craft'||e.target.matches('[data-ship-stage]')){refreshShipPicker(e.target.closest('dialog'));return;}
  handleChange(e);});
@@ -2036,11 +2079,9 @@ function drawTimelineDrag(d){
  }else{
   ghost.style.transform='translate3d('+Math.max(0,Math.min(innerWidth-120,x+12))+'px,'+Math.max(0,Math.min(innerHeight-36,y+12))+'px,0)';
   ghost.style.width='auto';ghost.style.height='30px';
-  const deleting=target?.dataset.dropSlot==='delete';
-  ghost.classList.toggle('timeline-conflict',deleting);
+  ghost.classList.remove('timeline-conflict');
   d.label.textContent=d.run.exp.name;
-  d.bubble.textContent=deleting?'ドロップして予定を削除':
-   d.id?(target?'未割当へ移動':'艦隊枠または未割当へ移動'):'艦隊枠にドロップして追加';
+  d.bubble.textContent=d.id?(target?'未割当へ移動':'艦隊枠または未割当へ移動'):'艦隊枠にドロップして追加';
   guide.hidden=true;
  }
  // Keep the time label inside the viewport even for late-night departures.
@@ -2079,10 +2120,6 @@ document.addEventListener('pointerup',e=>{
   const p=presetById(d.pid);
   if(!p)return;
   if(!d.id){addCatalogDeparture(p,d.run.exp.id,d.run.formationId,slot,preview?.snapped);return;}
-  if(slot==='delete'){
-   if(confirm(`「${d.run.exp.name}」の予定を1回分削除しますか？`)&&removeScheduleDeparture(p,d.id))update(()=>{});
-   return;
-  }
   if(moveScheduleDeparture(p,d.id,slot,preview?.snapped??0))update(()=>{});
  }
 });
