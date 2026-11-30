@@ -23,9 +23,9 @@ node scripts/test-master.cjs
 取得元が停止した場合、必須項目欠損・不正値・重複・既存ID削除・独自遠征IDの参照不整合がある場合、更新は停止する。抽出データに変化がなければファイルは変更しない。別の取得済みAPIデータを検証する場合は `--input /path/to/api_start2.json` を指定できる。更新で作成される master-diff.json はレビュー用で、コミット対象ではない。
 
 ## 定期更新
-毎日12:00 JST（GitHub ActionsのcronはUTC、実行時刻は前後する場合あり）にdevelopを取得して検証し、変化があれば自動更新PRを開く。自動マージしない。既存の更新PRが開いている場合は新規作成しない。Actionsの手動実行にも対応。
+毎日12:00 JST（GitHub ActionsのcronはUTC、実行時刻は前後する場合あり）にmainを取得して検証し、変化があればmain向けに自動更新PRを開く。自動マージしない。既存の更新PRが開いている場合は新規作成しない。Actionsの手動実行にも対応。
 
-リポジトリの Settings > Actions > General > Workflow permissions にて GitHub Actions にPR作成を許可する必要がある（Allow GitHub Actions to create and approve pull requests）。組織設定が優先される場合もある。PRをレビューしてdevelopへマージし、通常の公開手順でmainへマージする。上流の取得失敗や検証失敗では現行公開データを変更しない。
+リポジトリの Settings > Actions > General > Workflow permissions にて GitHub Actions にPR作成を許可する必要がある（Allow GitHub Actions to create and approve pull requests）。組織設定が優先される場合もある。PRをレビューしてmainへマージするとGitHub Pagesに反映される。上流の取得失敗や検証失敗では現行公開データを変更しない。
 
 ## 旧編成の移行
 艦娘ID、レベル、ケッコン、キラ、装備はそのまま保持。旧マスタと一致する艦名・艦種・燃料・弾薬は参照値とみなし、差のある値は overrides に保存。旧マスタと同じ値を意図して手動指定していた場合は区別できない。未知IDの手動値は保持。編集欄を空にするか「マスタ値に戻す」で上書きを解除できる。JSONインポートと一時保存復元も同じ移行処理を通す。
