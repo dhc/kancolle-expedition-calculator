@@ -674,7 +674,7 @@ function computePlan(state,expeditions){
  };
 }
 function makeRow(expId){return {id:Math.random().toString(36).slice(2,10),expId,count:1,fleetId:'',probMode:'fleet',greatPct:0,bonusMode:'none',bonusPct:0,costMode:'fleet',costFuel:0,costAmmo:0};}
-function initial(){return {version:1,settings:{commonGreatPct:80},presets:[{id:'p1',name:'平日運用',dayStart:300,rows:[]},{id:'p2',name:'休日運用',dayStart:300,rows:[]},{id:'p3',name:'メンテ日運用',dayStart:300,rows:[]}],weekly:[{presetId:'p1',days:5},{presetId:'p2',days:2}],exceptions:[],monthlyRows:[],fleets:[]};}
+function initial(){return {version:1,settings:{commonGreatPct:80},presets:[{id:'p1',name:'平日運用',dayStart:300,rows:[]},{id:'p2',name:'休日運用',dayStart:300,rows:[]},{id:'p3',name:'メンテ日運用',dayStart:300,rows:[]},{id:'p4',name:'マンスリー消化日',dayStart:300,rows:[]}],weekly:[{presetId:'p1',days:5},{presetId:'p2',days:2}],exceptions:[],monthlyRows:[],fleets:[]};}
 
 // A scheduled run occupies one expedition slot, regardless of the selected ship formation.
 // Daily preset repeats every 1440 minutes: check previous/next day as well.
