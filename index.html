@@ -1305,7 +1305,7 @@ function renderScheduler(){
  <p class="note">例：0900〜1800、2300〜0700。日付をまたぐ設定も可能です。登録済みの出発予定は自動変更しません。</p></section>`;
  const detail=`<details class="panel section" id="schedule-details" ${p.rows.some(row=>row.id===ui.expandedRow)?'open':''}><summary>既存の遠征・回数を確認</summary>${p.rows.map(row=>renderRow(row,'preset',p.id)).join('')}</details>`;
  const legacy=state.monthlyRows.length?`<details class="panel section" id="schedule-legacy-details"><summary>旧月次遠征データ（互換設定）</summary><p class="note">従来の月次加算設定です。必要に応じて新規運用パターンへ移行できます。</p>${state.monthlyRows.map(row=>renderRow(row,'monthly','')).join('')}${button('migrate-monthly','新規運用パターンに移行','btn primary')}</details>`:'';
- const top=`<section class="panel section"><div class="sectionhead"><div><h2>運用パターン</h2><p>遠征ごとの出発時刻と使用編成を設定します。「艦隊・装備」で登録した編成を割り当てると、大成功率・大発補正・補給費を編成から試算できます。編成未割当では通常成功ベースで獲得量を見積もります。</p></div><div class="row-wrap">${button('clone-preset','運用パターンをコピー')}${button('add-preset','＋ 新規')}</div></div>
+ const top=`<section class="panel section"><div class="sectionhead"><div><h2>運用パターン</h2><p>平日や休日、メンテ日など、日によって使い分ける1日分の遠征計画を作ります。「回／日」は、このパターンに登録した遠征の合計回数です。出発時刻や使用編成はあとから設定でき、各パターンを何日に適用するかは「運用設定」で指定します。</p></div><div class="row-wrap">${button('clone-preset','運用パターンをコピー')}${button('add-preset','＋ 新規')}</div></div>
  ${renderPatternTabs(p.id)}
  <p class="note pattern-drag-note">マウスでタブの間にドロップすると並べ替え、タブの上にドロップすると内容をコピーします。</p>
  <div class="row-wrap"><div class="field grow"><label>運用パターン名</label><input type="text" data-change="preset-name" data-pid="${esc(p.id)}" value="${esc(p.name)}" maxlength="50"></div>${button('remove-preset','削除','btn danger',`data-pid="${esc(p.id)}"`)}</div>
