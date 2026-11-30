@@ -394,19 +394,38 @@ function getBonus(row,fleet){
  return {percent:0,automatic:false,parts:null};
 }
 function shipCost(ship,pct,key){
+ if(pct===0)return 0;
  const value=shipField(ship,key),n=Number(value);
  if(!present(value)||!Number.isFinite(n))return null;
  // Ship fuel/ammo capacity is entered as *pre-marriage* maximum supply cost.
  return Math.floor(Math.floor(n*(ship.married?.85:1))*pct/100+1e-9);
 }
-function calcFuelCost(row,exp,fleet){
- if(row.costMode==='manual')return {fuel:clamp(row.costFuel,0,5000),ammo:clamp(row.costAmmo,0,5000),status:'手入力'};
- if(!fleet)return null;
+function supplyCost(row,exp,fleet){
+ const keys=['fuel','ammo'];
+ if(row.costMode==='manual'){
+  const values={fuel:row.costFuel,ammo:row.costAmmo};
+  const missing=keys.filter(key=>exp.consumptionPct[key]!==0&&
+   (!present(values[key])||!Number.isFinite(Number(values[key]))||Number(values[key])<0));
+  if(missing.length)return {issue:{type:'manual',missing}};
+  return {cost:{fuel:clamp(values.fuel,0,5000),ammo:clamp(values.ammo,0,5000),status:'手入力'}};
+ }
+ if(!fleet)return {issue:{type:row.fleetId?'deleted-fleet':'unassigned'}};
  const ships=fleet.ships||[];
- if(!ships.length)return null;
- let fuel=0,ammo=0;
- for(const ship of ships){const f=shipCost(ship,exp.consumptionPct.fuel,'fuel');const a=shipCost(ship,exp.consumptionPct.ammo,'ammo');if(f===null||a===null)return null;fuel+=f;ammo+=a;}
- return {fuel,ammo,status:'編成から算出'};
+ if(!ships.length)return {issue:{type:'empty-fleet',fleetName:fleet.name}};
+ const cost={fuel:0,ammo:0,status:'編成から算出'},missingShips=[];
+ for(const [index,ship] of ships.entries()){
+  const missing=[];
+  for(const key of keys){
+   const value=shipCost(ship,exp.consumptionPct[key],key);
+   if(value===null)missing.push(key);
+   else cost[key]+=value;
+  }
+  if(missing.length)missingShips.push({index,name:shipField(ship,'name'),missing});
+ }
+ return missingShips.length?{issue:{type:'ships',fleetName:fleet.name,missingShips}}:{cost};
+}
+function calcFuelCost(row,exp,fleet){
+ return supplyCost(row,exp,fleet).cost??null;
 }
 function expeditionOutcome(row,exp,fleets,settings){
  const fleet=fleets.find(x=>String(x.id)===String(row.fleetId));const prob=getProb(row,fleet,settings.commonGreatPct,exp);const bonus=getBonus(row,fleet);
@@ -421,8 +440,8 @@ function expeditionOutcome(row,exp,fleets,settings){
    detail[key]={normal,great};earned[key]=normal*(1-prob.value)+great*prob.value;
  }
  for(const [key,n] of Object.entries(exp.greatItems||{}))earned[key]=(earned[key]||0)+n*prob.value;
- const shipCosts=calcFuelCost(row,exp,fleet);let costKnown=!!shipCosts;if(shipCosts){cost.fuel=shipCosts.fuel;cost.ammo=shipCosts.ammo;}
- return {exp,prob,bonus,earned,cost,costKnown,detail,fleetName:fleet?.name||'',hasFleet:!!fleet};
+ const {cost:shipCosts,issue:costIssue}=supplyCost(row,exp,fleet);const costKnown=!!shipCosts;if(shipCosts){cost.fuel=shipCosts.fuel;cost.ammo=shipCosts.ammo;}
+ return {exp,prob,bonus,earned,cost,costKnown,costIssue,detail,fleetName:fleet?.name||'',hasFleet:!!fleet};
 }
 // Expedition occupation is measured as cumulative fleet-minutes, not elapsed wall-clock time.
 // The three available expedition slots permit at most 72 fleet-hours per day in total.
@@ -543,14 +562,14 @@ function simpleCalculate(blocks,settings,expeditions){
  return {total,results};
 }
 function monthlyAllocation(state,expeditions,counts,cap,warnings,includeLegacy=true){
- const map=new Map(expeditions.filter(e=>e.monthly).map(e=>[e.id,e])),used=new Map(),out={earned:zero(),cost:zero(),runs:0,unestimated:0,minutes:0};
- function put(row,n){
+ const map=new Map(expeditions.filter(e=>e.monthly).map(e=>[e.id,e])),used=new Map(),out={earned:zero(),cost:zero(),runs:0,unestimated:0,minutes:0,costIssues:[]};
+ function put(row,n,preset){
   const exp=map.get(row.expId);if(!exp||n<=0)return;
   const before=used.get(exp.id)||0,allowed=Math.max(0,Math.min(n,cap-before));used.set(exp.id,before+allowed);
   if(n>allowed+1e-8)warnings.push(exp.name+'：月次遠征の重複分を除外しました（暦月1回の概算）。');
-  if(!allowed)return;const v=expeditionOutcome(row,exp,state.fleets||[],state.settings||{commonGreatPct:80});add(out.earned,v.earned,allowed);if(v.costKnown)add(out.cost,v.cost,allowed);else out.unestimated+=allowed;out.runs+=allowed;out.minutes+=exp.minutes*allowed;
+  if(!allowed)return;const v=expeditionOutcome(row,exp,state.fleets||[],state.settings||{commonGreatPct:80});add(out.earned,v.earned,allowed);if(v.costKnown)add(out.cost,v.cost,allowed);else{out.unestimated+=allowed;out.costIssues.push({exp,row,preset,issue:v.costIssue});}out.runs+=allowed;out.minutes+=exp.minutes*allowed;
  }
- for(const p of state.presets||[])for(const row of p.rows||[])put(row,clamp(row.count,0,200)*(counts[p.id]||0));
+ for(const p of state.presets||[])for(const row of p.rows||[])put(row,clamp(row.count,0,200)*(counts[p.id]||0),p);
  if(includeLegacy)for(const row of state.monthlyRows||[])put(row,clamp(row.count,0,1));
  return out;
 }
@@ -558,13 +577,16 @@ function computePlan(state,expeditions){
  const presets=state.presets||[],fleets=state.fleets||[],settings=state.settings||{commonGreatPct:80};
  const perPreset=Object.fromEntries(presets.map(p=>[p.id,sumPreset(p,fleets,settings,expeditions)]));
  const recurring=Object.fromEntries(presets.map(p=>[p.id,sumPreset(p,fleets,settings,expeditions,false)]));
+ const recurringIssues=counts=>presets.flatMap(p=>(counts[p.id]||0)>1e-8
+  ?recurring[p.id].details.filter(v=>v.costIssue).map(v=>({exp:v.exp,row:v.row,preset:p,issue:v.costIssue}))
+  :[]);
  const rules=operationRules(state);
  if(rules.mode==='calendar'){
   const once=sumMonthly(state.monthlyRows,fleets,settings,expeditions),warnings=[],periods={},dayCounts={};
   for(const period of ['weekly','monthly','yearly']){
-   const c=calendarCounts(rules,period),out={earned:zero(),cost:zero(),runs:0,unestimated:0,minutes:0};
+   const c=calendarCounts(rules,period),out={earned:zero(),cost:zero(),runs:0,unestimated:0,minutes:0,costIssues:recurringIssues(c.counts)};
    for(const [id,n] of Object.entries(c.counts)){const p=recurring[id];if(!p)continue;add(out.earned,p.earned,n);add(out.cost,p.cost,n);out.runs+=p.runs*n;out.unestimated+=p.unestimated*n;out.minutes+=p.occupation.totalMinutes*n;}
-   const applyMonthly=m=>{add(out.earned,m.earned);add(out.cost,m.cost);out.runs+=m.runs;out.unestimated+=m.unestimated;out.minutes+=m.minutes;};
+   const applyMonthly=m=>{add(out.earned,m.earned);add(out.cost,m.cost);out.runs+=m.runs;out.unestimated+=m.unestimated;out.minutes+=m.minutes;out.costIssues.push(...m.costIssues);};
    if(period==='yearly'){
     for(let month=1;month<=12;month++){const ref=(rules.reference||operationDate()).slice(0,4)+'-'+String(month).padStart(2,'0')+'-01';applyMonthly(monthlyAllocation(state,expeditions,calendarCounts({...rules,reference:ref},'monthly').counts,1,warnings));}
    }else applyMonthly(monthlyAllocation(state,expeditions,c.counts,1,warnings,period!=='weekly'));
@@ -594,10 +616,11 @@ function computePlan(state,expeditions){
  const once=sumMonthly(state.monthlyRows,fleets,settings,expeditions);
  const monthly=monthlyAllocation(state,expeditions,monthlyDays,1,warnings);add(monthEarn,monthly.earned);add(monthCost,monthly.cost);monthRuns+=monthly.runs;monthUnknown+=monthly.unestimated;monthMinutes+=monthly.minutes;
  const yearEarn=add(zero(),monthEarn,12),yearCost=add(zero(),monthCost,12);
+ const monthIssues=[...recurringIssues(monthlyDays),...monthly.costIssues];
  return {
-   weekly:{earned:weeklyEarn,cost:weeklyCost,runs:weekRuns,unestimated:weekUnknown,minutes:weekMinutes},
-   monthly:{earned:monthEarn,cost:monthCost,runs:monthRuns,unestimated:monthUnknown,minutes:monthMinutes},
-   yearly:{earned:yearEarn,cost:yearCost,runs:monthRuns*12,unestimated:monthUnknown*12,minutes:monthMinutes*12},
+   weekly:{earned:weeklyEarn,cost:weeklyCost,runs:weekRuns,unestimated:weekUnknown,minutes:weekMinutes,costIssues:recurringIssues(dayMap)},
+   monthly:{earned:monthEarn,cost:monthCost,runs:monthRuns,unestimated:monthUnknown,minutes:monthMinutes,costIssues:monthIssues},
+   yearly:{earned:yearEarn,cost:yearCost,runs:monthRuns*12,unestimated:monthUnknown*12,minutes:monthMinutes*12,costIssues:monthIssues},
    perPreset,monthlyOnce:once,warnings,allocDays,MONTH_WEEKS
  };
 }
@@ -900,6 +923,7 @@ function renderRow(row,scope,pid){
  <div class="entry-sub"><span class="chip blue">所要 ${E.formatOccupation(exp.minutes)} / 回</span><span>占有 ${E.formatOccupation(exp.minutes*E.clamp(row.count,0,monthly?1:200))}</span><span>${rateText}</span><span>${benefit}</span><span>${cost}</span></div>
  <div class="entry-sub summaryline">${outcomeSummary(v,E.clamp(row.count,0,monthly?1:200))}</div>
  ${drumWarning?`<div class="warning">${esc(drumWarning)}</div>`:''}
+ ${active&&v.costIssue?`<p class="note">${esc(supplyIssueText(v.costIssue))}</p>`:''}
  ${active?`<div class="entry-advanced"><h3>獲得補正・大成功率</h3><div class="cols-form">
  ${selectField('大成功率の指定',[{value:'common',label:'共通確率'},{value:'manual',label:'個別指定'},{value:'fleet',label:'編成から推定'}],row.probMode,`data-change="row" data-field="probMode" ${attr}`)}
  ${numberField('個別大成功率 (%)',row.greatPct,`data-change="row" data-field="greatPct" min="0" max="100" step="1" ${attr} ${row.probMode!=='manual'?'disabled':''}`,'grow')}
@@ -1068,7 +1092,7 @@ function renderScheduler(){
  ${unavailable.length?unavailable.map((period,i)=>`<div class="schedule-away-row"><div class="field schedule-clock"><label>開始（4桁）</label><input type="text" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" autocomplete="off" value="${E.clockDigits(period.start)}" data-change="schedule-away" data-field="start" data-index="${i}" data-pid="${esc(p.id)}" aria-label="触れない時間帯 ${i+1} 開始"></div><span class="away-separator">〜</span><div class="field schedule-clock"><label>終了（4桁）</label><input type="text" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" autocomplete="off" value="${E.clockDigits(period.end)}" data-change="schedule-away" data-field="end" data-index="${i}" data-pid="${esc(p.id)}" aria-label="触れない時間帯 ${i+1} 終了"></div>${button('schedule-away-remove','削除','btn tiny danger',`data-pid="${esc(p.id)}" data-index="${i}"`)}</div>`).join(''):'<p class="note">未登録：従来どおり帰投直後に複製します。</p>'}
  <p class="note">例：0900〜1800、2300〜0700。日付をまたぐ設定も可能です。登録済みの出発予定は自動変更しません。</p></section>`;
  const detail=`<details class="panel section" ${ui.scheduleDetails?'open':''} id="schedule-details"><summary>遠征の補正・補給費設定</summary>${p.rows.map(row=>renderRow(row,'preset',p.id)).join('')}${button('add-row','＋ 遠征を追加','btn',`data-pid="${esc(p.id)}"`)}</details>`;
- const legacy=state.monthlyRows.length?`<details class="panel section"><summary>旧月次遠征データ（互換設定）</summary><p class="note">従来の月次加算設定です。必要に応じて新規プリセットへ移行できます。</p>${state.monthlyRows.map(row=>renderRow(row,'monthly','')).join('')}${button('migrate-monthly','新規プリセットに移行','btn primary')}</details>`:'';
+ const legacy=state.monthlyRows.length?`<details class="panel section" id="schedule-legacy-details"><summary>旧月次遠征データ（互換設定）</summary><p class="note">従来の月次加算設定です。必要に応じて新規プリセットへ移行できます。</p>${state.monthlyRows.map(row=>renderRow(row,'monthly','')).join('')}${button('migrate-monthly','新規プリセットに移行','btn primary')}</details>`:'';
  const top=`<section class="panel section"><div class="sectionhead"><div><h2>運用プリセット</h2><p>遠征ごとの出発時刻と使用編成を設定します。「艦隊・装備」で登録した編成を割り当てると、大成功率・大発補正・補給費を編成から試算できます。編成の割り当ては任意です。</p></div><div class="row-wrap">${button('clone-preset','プリセットをコピー')}${button('add-preset','＋ 新規')}</div></div>
  <div class="preset-list">${state.presets.map(x=>`<button type="button" class="preset-tab ${x.id===p.id?'selected':''}" data-action="choose-preset" data-pid="${esc(x.id)}">${esc(x.name)}<span>${x.rows.reduce((n,r)=>n+E.clamp(r.count,0,200),0)}回 / 日</span></button>`).join('')}</div>
  <div class="row-wrap"><div class="field grow"><label>プリセット名</label><input type="text" data-change="preset-name" data-pid="${esc(p.id)}" value="${esc(p.name)}" maxlength="50"></div>${button('remove-preset','削除','btn danger',`data-pid="${esc(p.id)}"`)}</div>
@@ -1120,6 +1144,31 @@ function renderFleetMapping(){
  ${renderMappingGroups(state.monthlyRows,true,'')}
  </details></section></div>`;
 }
+function supplyFields(keys){
+ return keys.map(key=>key==='fuel'?'燃料':'弾薬').join('・');
+}
+function supplyIssueText(issue){
+ switch(issue.type){
+  case 'unassigned':return '使用編成が未割当です。編成を割り当てるか、補給費を手入力してください。';
+  case 'deleted-fleet':return '割り当てた編成が見つかりません。別の編成を割り当てるか、補給費を手入力してください。';
+  case 'empty-fleet':return '編成「'+(issue.fleetName||'名称未設定')+'」に艦娘が登録されていません。';
+  case 'manual':return '手入力の'+supplyFields(issue.missing)+'消費が未入力または無効です。';
+  case 'ships':return '編成「'+(issue.fleetName||'名称未設定')+'」の基礎補給量が不足（'+
+   issue.missingShips.map(ship=>(ship.index+1)+'番艦 '+ship.name+'：'+supplyFields(ship.missing)).join('、')+'）。「艦隊・装備」で入力できます。';
+ }
+}
+function renderNetUnavailable(out){
+ if(out.runs<=0)return '<div class="notice" style="margin-top:11px">この期間に集計される遠征がありません。</div>';
+ const seen=new Set();
+ const list=out.costIssues.filter(({preset,row})=>{
+  const key=JSON.stringify([preset?.id,row.id]);
+  if(seen.has(key))return false;
+  seen.add(key);
+  return true;
+ }).map(({exp,row,preset,issue})=>`<li><strong>${esc(preset?.name||'旧月次遠征')} ／ ${esc(exp.name)}</strong>　${esc(supplyIssueText(issue))}
+ ${button('open-supply-row','補給費設定を開く','btn tiny',`data-pid="${esc(preset?.id||'')}" data-rid="${esc(row.id)}"`)}</li>`).join('');
+ return `<div class="notice" style="margin-top:11px"><strong>純収支を表示するために必要な設定</strong><ul>${list}</ul></div>`;
+}
 function renderOverview(){
  const plan=E.computePlan(state,EXP),o=plan[ui.period],hasNet=o.runs>0&&o.unestimated<.00001;
  if(ui.display==='net'&&!hasNet)ui.display='gross';
@@ -1127,10 +1176,10 @@ function renderOverview(){
  const colors=['#52a9c9','#eca75d','#98acbf','#79b998'];
  const cards=['fuel','ammo','steel','bauxite'].map((key,i)=>{const val=ui.display==='net'?o.earned[key]-o.cost[key]:o.earned[key];return `<div class="res"><div class="label"><i class="symbol" style="background:${colors[i]}"></i>${['燃料','弾薬','鋼材','ボーキ'][i]}</div><div class="num">${fmt(val)}</div><div class="minor">${ui.display==='net'?'期待純収支':'期待獲得量'}</div></div>`}).join('');
  const warnings=plan.warnings.map(x=>`<div class="warning">${esc(x)}</div>`).join('');
- return `<section class="panel summary"><div class="shead"><div><div class="eyebrow" style="color:#6790a7">RESOURCE OVERVIEW</div><h2 style="margin-top:4px">${annual}の資源見込み</h2></div><div class="row-wrap"><div class="segment" role="tablist">${[['weekly','週間'],['monthly','月間'],['yearly','年間']].map(([id,label])=>`<button type="button" data-action="period" data-period="${id}" class="${ui.period===id?'active':''}">${label}</button>`).join('')}</div><div class="segment"><button type="button" data-action="display" data-display="gross" class="${ui.display==='gross'?'active':''}">獲得量</button><button type="button" data-action="display" data-display="net" class="${ui.display==='net'?'active':''}" ${!hasNet?'disabled title="すべての補給費を設定すると表示できます"':''}>純収支</button></div></div></div>
+ return `<section class="panel summary"><div class="shead"><div><div class="eyebrow" style="color:#6790a7">RESOURCE OVERVIEW</div><h2 style="margin-top:4px">${annual}の資源見込み</h2></div><div class="row-wrap"><div class="segment" role="tablist">${[['weekly','週間'],['monthly','月間'],['yearly','年間']].map(([id,label])=>`<button type="button" data-action="period" data-period="${id}" class="${ui.period===id?'active':''}">${label}</button>`).join('')}</div><div class="segment"><button type="button" data-action="display" data-display="gross" class="${ui.display==='gross'?'active':''}">獲得量</button><button type="button" data-action="display" data-display="net" class="${ui.display==='net'?'active':''}" ${!hasNet?'disabled aria-describedby="net-income-reason"':''}>純収支</button></div></div></div>
  <div class="resource-grid">${cards}</div><div class="resource-foot"><span><span class="dot"></span>遠征 ${fmt(o.runs)} 回／${annual} ${o.unestimated>0?` · 補給未計算 ${fmt(o.unestimated)} 回`:''}</span><span>延べ占有 ${fmt((o.minutes||0)/60)} 時間／${annual} · 大成功率を適用・失敗率0%仮定</span></div>
  <details style="margin-top:12px"><summary class="note" style="cursor:pointer">補給費・その他の獲得物を見る</summary><div class="mini-grid" style="margin-top:10px">${[['燃料消費（計算可能分）',o.cost.fuel],['弾薬消費（計算可能分）',o.cost.ammo],['ネジ（大成功限定）',o.earned['ネジ']],['平均遠征回数',o.runs]].map(([name,value])=>`<div class="mini-stat"><div class="smallhead">${name}</div><strong>${fmt(value)}</strong></div>`).join('')}</div><p class="note">ランダム報酬（バケツ・釘など）は確率データ未登録のため集計対象外です。交戦型遠征の修理費・キラ付け費用も含みません。</p></details>
- ${warnings}${o.unestimated>0?'<div class="notice" style="margin-top:11px">補給費が未設定の遠征があります。現在の資源カードは「獲得量」であり、純増量ではありません。</div>':''}</section>`;
+ ${warnings}${!hasNet?`<div id="net-income-reason">${renderNetUnavailable(o)}</div>`:''}</section>`;
 }
 function renderOperationRules(plan){
  const r=E.operationRules(state),opts=[{value:'',label:'遠征なし'},...state.presets.map(p=>({value:p.id,label:p.name}))];
@@ -1384,6 +1433,19 @@ function handleClick(e){
  if(a==='period'){ui.period=d.period;render();return}
  if(a==='display'){ui.display=d.display;render();return}
  if(a==='tab'){ui.tab=d.tab;render();return}
+ if(a==='open-supply-row'){
+  ui.tab='scheduler';
+  if(d.pid)ui.selectedPreset=d.pid;
+  ui.expandedRow=d.rid;
+  ui.scheduleDetails=true;
+  render();
+  const details=one(d.pid?'#schedule-details':'#schedule-legacy-details');
+  if(details)details.open=true;
+  const row=[...details?.querySelectorAll('[data-action="expand-row"]')||[]].find(x=>x.dataset.rid===d.rid);
+  row?.focus({preventScroll:true});
+  row?.closest('.entry')?.scrollIntoView({block:'start'});
+  return;
+ }
  if(a==='choose-preset'){ui.selectedPreset=d.pid;ui.expandedRow='';render();return}
  if(a==='choose-fleet'){ui.selectedFleet=d.fid;render();return}
  if(a==='expand-row'){ui.expandedRow=ui.expandedRow===d.rid?'':d.rid;render();return}
