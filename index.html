@@ -1176,9 +1176,9 @@ function renderSchedulerTimeline(audit,preset){
  ${audit.hard.filter(message=>message.startsWith('同じ遠征')).map(message=>`<div class="warning">${esc(message)}</div>`).join('')}
  <div class="timeline-head"><span></span><div class="timeline-hours">${hours.map(x=>{const t=E.clockString(base+x*60);return `<span title="${esc(t)}">${esc(t.slice(0,5))}</span>`}).join('')}</div></div>
  ${[2,3,4].map(slot=>`<div class="timeline-row"><div class="timeline-label">第${slot}艦隊</div><div class="timeline-track" data-drop-slot="${slot}" data-pid="${esc(preset.id)}">${bars(slot)}</div></div>`).join('')}
- ${audit.runs.length?`<h3 style="margin-top:15px">未割当の遠征</h3><div class="timeline-unassigned" data-drop-slot="" data-pid="${esc(preset.id)}">${unassigned.length?unassigned.map(strip).join(''):'<span class="note">ここへドラッグすると割当を解除します。</span>'}</div>
+ <h3 style="margin-top:15px">未割当の遠征</h3><div class="timeline-unassigned" data-drop-slot="" data-pid="${esc(preset.id)}">${unassigned.length?unassigned.map(strip).join(''):`<span class="note">${audit.runs.length?'ここへドラッグすると割当を解除します。':'未割当の遠征はありません。'}</span>`}</div>
  ${overflow.length?`<h3>表示範囲外の遠征</h3><div class="timeline-unassigned">${overflow.map(strip).join('')}</div>`:''}
- <p class="note">青：通常遠征 ／ 紫：月次遠征 ／ 赤：重複</p><p class="note">遠征バーをドラッグして艦隊・出発時刻を変更できます（5分刻み）。未割当に戻しても遠征回数は維持します。赤色は同じ艦隊枠での重複、または同じ遠征の時間重複です。斜線は触れない時間帯です。重複・基準時刻越えは警告のみで登録可能です。</p>`:'<p class="note">遠征を追加すると、ここに配置できます。</p>'}</section>`;
+ ${audit.runs.length?`<p class="note">青：通常遠征 ／ 紫：月次遠征 ／ 赤：重複</p><p class="note">遠征バーをドラッグして艦隊・出発時刻を変更できます（5分刻み）。未割当に戻しても遠征回数は維持します。赤色は同じ艦隊枠での重複、または同じ遠征の時間重複です。斜線は触れない時間帯です。重複・基準時刻越えは警告のみで登録可能です。</p>`:'<p class="note">遠征を追加すると、ここに配置できます。</p>'}</section>`;
 }
 function renderScheduleEntry(p,s){
  const exp=s.exp,row=s.row;
