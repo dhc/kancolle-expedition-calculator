@@ -253,6 +253,9 @@
 .ship-stage-filters{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;border:0;margin:0;padding:2px 0 0;min-width:0}
 .ship-stage-filters legend{font-size:12px;color:#597285;margin-bottom:4px;padding:0}
 .ship-picker-filters .check-field{padding:4px 0;font-size:13px;white-space:nowrap;cursor:pointer}
+.operation-extra-row{grid-template-columns:repeat(3,minmax(0,1fr)) 105px auto;align-items:end}
+.operation-extra-row>.btn{margin-bottom:2px}
+@media(max-width:650px){.operation-extra-row{grid-template-columns:repeat(2,minmax(0,1fr))}.operation-extra-row>.btn{justify-self:start}}
 </style>
 </head>
 <body>
@@ -1409,8 +1412,14 @@ function renderOperationRules(plan){
  <div class="divider"></div><div class="operation-rule-row"><div><strong>メンテナンス日</strong><p class="note">通常日から置き換える</p></div>${select('maintenanceId',r.maintenanceId)}</div>
  <div class="operation-rule-row"><label>想定頻度（日／月）</label><input type="number" min="0" max="31" step="1" data-change="operation-rule" data-field="maintenanceCount" value="${esc(r.maintenanceCount)}"></div>
  <div class="divider"></div><h3>追加の例外運用</h3>
- ${(r.extraExceptions||[]).map((x,i)=>`<div class="exception-row"><input type="text" aria-label="例外名" data-change="operation-extra" data-index="${i}" data-field="name" value="${esc(x.name)}"><select aria-label="適用運用パターン" data-change="operation-extra" data-index="${i}" data-field="presetId">${options(opts,x.presetId)}</select><select aria-label="置換元" data-change="operation-extra" data-index="${i}" data-field="replaceId">${options(opts,x.replaceId)}</select><input type="number" aria-label="月あたり日数" min="0" max="31" data-change="operation-extra" data-index="${i}" data-field="count" value="${esc(x.count)}">${button('operation-extra-remove','削除','btn tiny danger',`data-index="${i}"`)}</div>`).join('')}
- ${button('operation-extra-add','＋ 例外運用を追加')}<p class="note">適用先・置換元・月あたりの日数を指定します。</p>
+ <p class="note">毎月の収支見込みで、普段の運用の一部を別のパターンに置き換えます。たとえば、変更前を「休日運用」、変更後を「マンスリー消化日」、月あたりの日数を「1」にすると、休日運用のうち1日分をマンスリー消化日として集計します。</p>
+ ${(r.extraExceptions||[]).map((x,i)=>`<div class="exception-row operation-extra-row">
+ <label class="field"><span class="flabel">例外名</span><input type="text" data-change="operation-extra" data-index="${i}" data-field="name" value="${esc(x.name)}"></label>
+ <label class="field"><span class="flabel">変更前のパターン</span><select data-change="operation-extra" data-index="${i}" data-field="replaceId">${options(opts,x.replaceId)}</select></label>
+ <label class="field"><span class="flabel">変更後のパターン</span><select data-change="operation-extra" data-index="${i}" data-field="presetId">${options(opts,x.presetId)}</select></label>
+ <label class="field"><span class="flabel">月あたりの日数</span><input type="number" min="0" max="31" data-change="operation-extra" data-index="${i}" data-field="count" value="${esc(x.count)}"></label>
+ ${button('operation-extra-remove','削除','btn tiny danger',`data-index="${i}"`)}</div>`).join('')}
+ ${button('operation-extra-add','＋ 例外運用を追加')}
  <div class="operation-rule-row"><label>集計の基準日</label><input type="date" data-change="operation-rule" data-field="reference" value="${esc(r.reference)}"></div>
  <p class="note">週間は基準日を含む月～日、月間・年間は基準日の暦月・暦年。未確定メンテ日は見込み日数として按分します。</p>
  <details ${ui.operationDetails?'open':''} class="operation-details"><summary>詳細設定（任意）</summary>
