@@ -153,6 +153,9 @@
 .timeline-strip{display:inline-flex;align-items:center;border:1px solid #1f5f85;background:#327aa3;color:#fff;border-radius:5px;padding:7px 10px;font-size:11px;max-width:100%}
 .timeline-strip.timeline-conflict{background:#b94c41;border-color:#92372f}
 .timeline-drop-active{outline:2px solid #4b9cc1;outline-offset:2px}
+.timeline-delete{background:#fff7f7;border-color:#deb6b6;color:#813b3b}
+.timeline-delete .note{color:inherit}
+.timeline-delete.timeline-drop-active{outline-color:#b45353;background:#ffe7e7}
 .timeline-drag-ghost{position:fixed;z-index:10000;pointer-events:none;background:#327aa3;color:#fff;padding:7px 10px;border-radius:5px;box-shadow:0 3px 10px #0003;font-size:12px;white-space:nowrap}
 .timeline-dragging{opacity:.22}
 .timeline-drag-ghost{left:0;top:0;display:flex;align-items:center;padding:0 5px;border:1px solid #1f5f85;will-change:transform;box-shadow:0 3px 8px #0003;font-size:10px;overflow:visible}
@@ -1076,6 +1079,18 @@ function duplicateScheduleDeparture(p,sid){
  p.schedule.splice(at+1,0,clonedDeparture);
  return true;
 }
+function removeScheduleDeparture(preset,id){
+ const index=preset.schedule?.findIndex(departure=>departure.id===id)??-1;
+ if(index<0)return false;
+ const [departure]=preset.schedule.splice(index,1);
+ const row=preset.rows.find(item=>item.id===departure.rowId);
+ if(row){
+  row.count=Math.max(0,row.count-1);
+  if(row.count===0)preset.rows=preset.rows.filter(item=>item!==row);
+ }
+ if(ui.expandedDeparture===id)ui.expandedDeparture='';
+ return true;
+}
 function scheduleEditExp(p,sid,expId){
  const entry=p.schedule.find(x=>x.id===sid);if(!entry)return false;
  const row=p.rows.find(x=>x.id===entry.rowId),exp=EXP_MAP.get(expId);if(!row||!exp)return false;
@@ -1209,6 +1224,7 @@ function renderSchedulerTimeline(audit,preset){
  ${[2,3,4].map(slot=>`<div class="timeline-row"><div class="timeline-label">第${slot}艦隊</div><div class="timeline-track" data-drop-slot="${slot}" data-pid="${esc(preset.id)}">${bars(slot)}</div></div>`).join('')}
  <h3 style="margin-top:15px">未割当の遠征</h3><div class="timeline-unassigned" data-drop-slot="" data-pid="${esc(preset.id)}">${unassigned.length?unassigned.map(strip).join(''):`<span class="note">${audit.runs.length?'ここへドラッグすると割当を解除します。':'未割当の遠征はありません。'}</span>`}</div>
  ${overflow.length?`<h3>表示範囲外の遠征</h3><div class="timeline-unassigned">${overflow.map(strip).join('')}</div>`:''}
+ ${audit.runs.length?`<div class="timeline-unassigned timeline-delete" data-drop-slot="delete" data-pid="${esc(preset.id)}"><strong>予定を削除</strong><span class="note">ここに落とすと、確認後にこの遠征を1回分削除します。</span></div>`:''}
  ${audit.runs.length?`<p class="note">青：通常遠征 ／ 紫：月次遠征 ／ 赤：重複</p><p class="note">遠征バーをドラッグして艦隊・出発時刻を変更できます（5分刻み）。未割当に戻しても遠征回数は維持します。赤色は同じ艦隊枠での重複、または同じ遠征の時間重複です。斜線は触れない時間帯です。重複・基準時刻越えは警告のみで登録可能です。</p>`:'<p class="note">遠征を追加すると、ここに配置できます。</p>'}</section>`;
 }
 function renderScheduleEntry(p,s){
@@ -1725,7 +1741,7 @@ function handleClick(e){
   return;
  }
  if(a==='schedule-reset-offset'){update(()=>{const p=presetById(d.pid);const entry=p?.schedule?.find(x=>x.id===d.sid);if(entry)entry.dayOffset=0;});return}
- if(a==='schedule-remove'){update(()=>{const p=presetById(d.pid);if(!p)return;const s=p.schedule?.find(x=>x.id===d.sid);if(!s)return;const r=p.rows.find(x=>x.id===s.rowId);p.schedule=p.schedule.filter(x=>x.id!==s.id);if(r){r.count=Math.max(0,r.count-1);if(r.count===0)p.rows=p.rows.filter(x=>x.id!==r.id);}});return}
+ if(a==='schedule-remove'){const p=presetById(d.pid);if(p&&removeScheduleDeparture(p,d.sid))update(()=>{});return}
  update(()=>{
   if(a==='add-preset'||a==='clone-preset'){
    const current=presetById(ui.selectedPreset);
@@ -1977,11 +1993,11 @@ document.addEventListener('pointerdown',e=>{
 });
 function timelineTarget(x,y){
  return [...document.querySelectorAll('[data-drop-slot]')].find(t=>{
-  const r=t.getBoundingClientRect();return (timelineDrag.id||t.dataset.dropSlot)&&t.dataset.pid===timelineDrag.pid&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+  const r=t.getBoundingClientRect();return (timelineDrag.id||['2','3','4'].includes(t.dataset.dropSlot))&&t.dataset.pid===timelineDrag.pid&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
  });
 }
 function timelinePreview(d,target,x){
- if(!target||!target.dataset.dropSlot)return null;
+ if(!target||!['2','3','4'].includes(target.dataset.dropSlot))return null;
  const r=target.getBoundingClientRect();
  const raw=Math.max(0,Math.min(1435,(x-r.left)*1440/r.width-d.offset));
  const snapped=Math.max(0,Math.min(1435,Math.round(raw/5)*5));
@@ -2020,9 +2036,11 @@ function drawTimelineDrag(d){
  }else{
   ghost.style.transform='translate3d('+Math.max(0,Math.min(innerWidth-120,x+12))+'px,'+Math.max(0,Math.min(innerHeight-36,y+12))+'px,0)';
   ghost.style.width='auto';ghost.style.height='30px';
-  ghost.classList.remove('timeline-conflict');
+  const deleting=target?.dataset.dropSlot==='delete';
+  ghost.classList.toggle('timeline-conflict',deleting);
   d.label.textContent=d.run.exp.name;
-  d.bubble.textContent=d.id?(target?'未割当へ移動':'艦隊枠または未割当へ移動'):'艦隊枠にドロップして追加';
+  d.bubble.textContent=deleting?'ドロップして予定を削除':
+   d.id?(target?'未割当へ移動':'艦隊枠または未割当へ移動'):'艦隊枠にドロップして追加';
   guide.hidden=true;
  }
  // Keep the time label inside the viewport even for late-night departures.
@@ -2061,6 +2079,10 @@ document.addEventListener('pointerup',e=>{
   const p=presetById(d.pid);
   if(!p)return;
   if(!d.id){addCatalogDeparture(p,d.run.exp.id,d.run.formationId,slot,preview?.snapped);return;}
+  if(slot==='delete'){
+   if(confirm(`「${d.run.exp.name}」の予定を1回分削除しますか？`)&&removeScheduleDeparture(p,d.id))update(()=>{});
+   return;
+  }
   if(moveScheduleDeparture(p,d.id,slot,preview?.snapped??0))update(()=>{});
  }
 });
