@@ -881,7 +881,7 @@ function expeditionTooltip(exp){return exp.successConditions||'編成条件デ�
 function expeditionModeButtons(){
  return ['gross','hourly'].map(mode=>`<button type="button" data-action="exp-reward-mode" data-mode="${mode}" aria-pressed="${expeditionRewardMode===mode}" class="${expeditionRewardMode===mode?'active':''}">${mode==='gross'?'総報酬':'時給'}</button>`).join('');
 }
-const EXP_FILTER_PRESETS=[['all','すべて'],['60','1h未満'],['120','2h未満'],['240','4h未満'],['480','8h未満'],['custom','指定']];
+const EXP_FILTER_PRESETS=[['all','すべて'],['60','1h以下'],['120','2h以下'],['240','4h以下'],['480','8h以下'],['custom','指定']];
 function expeditionSortValue(exp,key,mode){
  if(key==='minutes')return exp.minutes;
  const base=Number(exp.rewards?.[key]||0);
@@ -892,7 +892,7 @@ function compareExpeditions(a,b,key,desc,mode){
  return (expeditionSortValue(a,key,mode)-expeditionSortValue(b,key,mode))*(desc?-1:1);
 }
 function expeditionMatches(exp,query,limit){
- return (exp.id+' '+exp.name).normalize('NFKC').toLowerCase().includes(query)&&exp.minutes<limit;
+ return (exp.id+' '+exp.name).normalize('NFKC').toLowerCase().includes(query)&&exp.minutes<=limit;
 }
 function expeditionTimeLimit(filter,custom){
  return filter==='all'?Infinity:filter==='custom'?(Number(custom)>0?Number(custom):Infinity):Number(filter);
@@ -901,7 +901,7 @@ function expeditionKindControls(kind='all'){
  return `<div class="exp-filter-buttons exp-kind-filter" role="group" aria-label="遠征種別">${[['all','すべて'],['normal','通常'],['monthly','月次']].map(([key,label])=>`<button type="button" data-action="exp-kind" data-kind="${key}" class="${key===kind?'active':''}" aria-pressed="${key===kind}">${label}</button>`).join('')}</div>`;
 }
 function expeditionFilterControls(filter='all',custom=90){
- return `<div class="exp-filter"><div class="exp-filter-buttons" role="group" aria-label="所要時間フィルター"><span>所要時間</span>${EXP_FILTER_PRESETS.map(([value,label])=>`<button type="button" data-action="exp-time-filter" data-limit="${value}" aria-pressed="${value===filter}" class="${value===filter?'active':''}">${label}</button>`).join('')}</div><label class="exp-custom-limit ${filter==='custom'?'':'hidden'}"><input type="number" min="1" step="1" value="${esc(custom)}" aria-label="所要時間の上限（分）">分未満</label></div>`;
+ return `<div class="exp-filter"><div class="exp-filter-buttons" role="group" aria-label="所要時間フィルター"><span>所要時間</span>${EXP_FILTER_PRESETS.map(([value,label])=>`<button type="button" data-action="exp-time-filter" data-limit="${value}" aria-pressed="${value===filter}" class="${value===filter?'active':''}">${label}</button>`).join('')}</div><label class="exp-custom-limit ${filter==='custom'?'':'hidden'}"><input type="number" min="1" step="1" value="${esc(custom)}" aria-label="所要時間の上限（分）">分以下</label></div>`;
 }
 function expeditionSortButton(key,label,cls='',activeKey='id',descending=false){
  return `<button type="button" class="exp-sort ${cls}" data-action="exp-sort" data-key="${key}" aria-label="${label}で並べ替え" aria-pressed="${key===activeKey}"><span>${label}</span><span class="exp-sort-arrow" aria-hidden="true">${key!==activeKey?'↕':key==='id'||descending?'↓':'↑'}</span></button>`;
