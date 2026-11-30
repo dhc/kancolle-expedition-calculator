@@ -131,6 +131,7 @@
 .timeline-row{margin:8px 0}
 .timeline-label{font-size:12px;font-weight:800;color:#31546d}
 #timeline-catalog summary{cursor:pointer;font-weight:750}
+#timeline-catalog summary .note{display:block;margin-top:6px;font-weight:400}
 #timeline-catalog .exp-kind-filter,#timeline-catalog .exp-filter{padding:7px 0;border:0}
 .catalog-sort{padding:6px 0;border-bottom:1px solid #dce7ef}
 #catalog-count{margin-left:auto}
@@ -1163,8 +1164,7 @@ function renderExpeditionCatalog(preset){
  if(ui.catalogFleet&&!fleetById(ui.catalogFleet)){ui.catalogFleet='';ui.catalogExp='';}
  const fleets=[{value:'',label:'編成を指定しない'},...state.fleets.map(f=>({value:f.id,label:f.name}))];
  return `<details id="timeline-catalog" class="panel section" data-pid="${esc(preset.id)}" ${ui.catalogOpen?'open':''}>
- <summary>遠征一覧から配置</summary>
- <p class="note">遠征をレーンへドラッグして追加できます。タップ操作では遠征を選んでからレーンをタップします。</p>
+ <summary>遠征一覧から配置<span class="note">遠征をレーンへドラッグして追加できます。タップ操作では遠征を選んでからレーンをタップします。</span></summary>
  <div class="row-wrap">
  ${selectField('使用編成',fleets,ui.catalogFleet||'','data-catalog-filter="catalogFleet" aria-label="遠征一覧の使用編成"')}
  <div class="field grow"><label for="catalog-query">遠征番号・名前</label><input id="catalog-query" type="text" data-catalog-filter="catalogQuery" value="${esc(ui.catalogQuery||'')}"></div>
