@@ -8,6 +8,17 @@
 <title>艦これ遠征収支シミュレータ</title>
 <style>
 :root{font-family:Inter,"Noto Sans JP","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;color:#183044;background:#f1f5f9;font-size:14px;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #83bdf3;outline-offset:1px}a{color:#176dab}p{line-height:1.7}h1,h2,h3{letter-spacing:-.025em}h1{margin:0;font-size:24px}h2{margin:0;font-size:17px}h3{font-size:14px;margin:0 0 6px}.container{max-width:1190px;margin:auto;padding:0 18px 60px}.top{background:linear-gradient(115deg,#102b43,#1e4c68);color:white;padding:30px 0 24px;margin-bottom:0}.top .container{padding-bottom:0}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #7ca6bc;border-radius:12px;display:grid;place-items:center;font-size:23px;color:#9ed7e5;background:#24445d}.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a0c5d7;font-weight:800}.subtitle{margin:7px 0 0;color:#bfd4df;font-size:12px}.toprow{display:flex;justify-content:space-between;align-items:center;gap:18px}.topactions{display:flex;gap:8px;flex-wrap:wrap}.shell{position:relative}.panel{background:#fff;border:1px solid #dce6ed;border-radius:15px;box-shadow:0 4px 15px rgba(18,52,76,.045)}.summary{padding:20px 22px 18px}.shead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}.segment{display:flex;background:#eaf0f5;border-radius:10px;padding:3px;gap:3px}.segment button{border:0;background:none;color:#62778b;border-radius:8px;padding:8px 15px;font-size:12px;font-weight:750}.segment button.active{color:#19354a;background:white;box-shadow:0 1px 4px #bdcedc}.resource-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.res{border-radius:11px;padding:16px 15px;border:1px solid #e5ecf1;background:#fafcfd}.res .symbol{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}.res .label{font-size:12px;color:#5d7387;font-weight:700}.res .num{font-size:clamp(17px,2.5vw,29px);letter-spacing:-.04em;font-weight:800;font-variant-numeric:tabular-nums;margin-top:9px;white-space:nowrap}.res .minor{font-size:11px;color:#7890a0;margin-top:4px}.resource-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:13px;color:#678092;font-size:12px}.dot{width:6px;height:6px;border-radius:50%;display:inline-block;background:#21ad82;margin-right:5px}.nav{display:flex;gap:4px;border-bottom:1px solid #dce6ed;margin-top:0;overflow-x:auto}.shell>.summary{margin-top:18px}.nav button{padding:13px 17px;background:transparent;color:#6f8595;border:0;border-bottom:3px solid transparent;white-space:nowrap;font-weight:750}.nav button.active{color:#126f99;border-color:#147ba9}.content{margin-top:18px}.row-between{display:flex;align-items:center;justify-content:space-between;gap:12px}.row-wrap{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.stack{display:flex;flex-direction:column;gap:16px}.section{padding:21px}.sectionhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}.sectionhead p{font-size:12px;color:#718698;margin:5px 0 0}.btn{border:1px solid #cedce5;background:white;color:#335b76;padding:8px 11px;border-radius:9px;font-size:12px;font-weight:760;transition:.13s}.btn:hover{background:#eef5f9;border-color:#a4c2d4}.btn.primary{background:#166f97;border-color:#166f97;color:white}.btn.primary:hover{background:#0e5b7c}.btn.dark{background:#1a344b;color:#fff;border-color:#2e5268}.btn.danger{color:#b3414c;border-color:#efcbd0}.btn.tiny{padding:5px 9px;font-size:11px}.btn.ghost{border:0;background:transparent}.btn.light{color:white;border-color:#66879e;background:#31556e}.note{font-size:12px;color:#657c8d;line-height:1.65}.warning{background:#fff9ed;border:1px solid #f1deae;color:#886218;border-radius:9px;padding:10px 12px;margin:10px 0;font-size:12px;line-height:1.65}.oknote{background:#eef8f5;color:#337a68;border:1px solid #d6eee7;padding:10px 12px;border-radius:9px;font-size:12px}.notice{padding:12px 14px;border-radius:9px;background:#edf4fa;color:#456c84;font-size:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label,.field .flabel{font-weight:700;font-size:11px;color:#617689}input[type=text],input[type=number],select,textarea{background:#fff;border:1px solid #d3e0e8;border-radius:8px;color:#24425a;padding:8px 9px;min-width:0;max-width:100%;width:100%;box-sizing:border-box}input[type=number]{font-variant-numeric:tabular-nums}input[type=checkbox]{accent-color:#187fa6;width:16px;height:16px;vertical-align:middle}textarea{resize:vertical;min-height:105px;font-family:ui-monospace,Consolas,monospace;font-size:12px}input:disabled{background:#edf1f4}.field.narrow{width:82px;flex-shrink:0}.field.medium{width:155px}.grow{flex:1;min-width:110px}.cols-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mini-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.preset-list{display:flex;gap:7px;overflow:auto;padding-bottom:4px;margin-bottom:13px}.preset-tab{border:1px solid #d4e2eb;border-radius:10px;background:#fff;padding:10px 14px;white-space:nowrap;min-width:106px;text-align:left;color:#44677d;font-weight:750}.preset-tab.selected{background:#ecf6fa;border-color:#65abc3;color:#106789}.preset-tab span{display:block;font-weight:500;font-size:11px;color:#8296a4;margin-top:3px}.entry{border:1px solid #e0e8ee;border-radius:11px;padding:13px;margin:9px 0;background:#fbfdfd}.entry-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.entry-top>.field:first-child{min-width:240px;flex:1 1 290px}.entry-top .field.count{width:95px}.entry-actions{display:flex;gap:4px;margin-left:auto}.entry-sub{font-size:11px;color:#7b8f9b;margin-top:9px;display:flex;gap:12px;flex-wrap:wrap}.entry-advanced{background:#f1f6f9;border-radius:10px;margin-top:12px;padding:12px}.entry-advanced .cols-form{margin-top:9px}.entry .summaryline{font-size:11px;color:#516d81}.chip{font-size:11px;font-weight:800;padding:4px 7px;border-radius:6px;background:#eef3f6;color:#547184;white-space:nowrap}.chip.blue{background:#e5f3fb;color:#137eab}.chip.amber{background:#fff1dc;color:#a26f1e}.chip.green{background:#e5f6ed;color:#2a805d}.sumstrip{display:flex;gap:15px;border-top:1px solid #e9eff3;padding-top:14px;margin-top:12px;flex-wrap:wrap}.sumstrip strong{color:#294a61}.day-row,.exception-row{display:grid;grid-template-columns:1fr 105px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #edf1f4}.exception-row{grid-template-columns:1fr 1fr 1fr 85px auto}.smallhead{font-size:12px;color:#6a8495;font-weight:700;margin-bottom:7px}.monthtable{width:100%;border-collapse:collapse;margin-top:8px}.monthtable th,.monthtable td{border-bottom:1px solid #e8eef2;padding:10px 7px;text-align:right;font-size:12px}.monthtable th:first-child,.monthtable td:first-child{text-align:left}.monthtable th{background:#f5f8fb;color:#607889;font-size:11px}.right{text-align:right}.muted{color:#8295a2}.strong{font-weight:800}.fleetship{display:grid;grid-template-columns:minmax(0,1.6fr) .65fr .75fr .75fr auto auto auto;gap:7px;align-items:end;border-bottom:1px solid #e8edf1;padding:10px 0}.fleetship .check-field{padding-bottom:7px;white-space:nowrap;font-size:11px}.fleetship .btn{margin-bottom:1px}.tag{font-size:10px;font-weight:800;border-radius:5px;background:#eef2f6;padding:2px 5px;color:#697f90}.mini-stat{padding:13px;border:1px solid #e1eaf0;border-radius:11px;background:#fafcfe}.mini-stat strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;margin-top:5px}.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.compare-grid .panel{padding:16px}.difftable{width:100%;border-collapse:collapse;margin:13px 0}.difftable th,.difftable td{padding:13px 8px;border-bottom:1px solid #e6edf1;text-align:right;font-variant-numeric:tabular-nums}.difftable th:first-child,.difftable td:first-child{text-align:left}.difftable thead{color:#718696;background:#f5f9fb;font-size:11px}.positive{color:#14835d;font-weight:800}.negative{color:#c15c44;font-weight:800}.empty{border:1px dashed #cbdbe6;background:#f8fbfd;border-radius:11px;padding:20px;text-align:center;color:#7890a0;font-size:12px;margin:12px 0}.footnotes{font-size:11px;color:#8296a5;line-height:1.75;padding-top:15px}.footer{margin-top:22px;border-top:1px solid #d9e4ea;padding-top:16px}.divider{height:1px;background:#e5eef3;margin:18px 0}.subtle{font-size:11px;color:#8b9da8}.bar{height:9px;border-radius:99px;background:#e7eef3;overflow:hidden;display:flex;margin:9px 0}.bar div{height:100%}.bar .used{background:#59a8be}.bar .rest{background:#cedee8}.badge-sample{font-size:11px;color:#9b7024;background:#fff3dd;padding:4px 8px;border-radius:7px;font-weight:700}footer a{color:#527d96}.hidden{display:none!important}
+/* Operation pattern drag targets in the scheduler. */
+.pattern-list{gap:0}
+.pattern-list [draggable=true]{cursor:grab;position:relative;user-select:none}
+.pattern-list .pattern-drag-source{opacity:.45}
+.pattern-gap{flex:0 0 14px;align-self:stretch;position:relative}
+.pattern-gap:first-child,.pattern-gap:last-child{flex-basis:8px}
+.pattern-gap.pattern-drop-target::after{content:"";position:absolute;top:3px;bottom:3px;left:calc(50% - 2px);width:4px;background:#147ba9;border-radius:4px}
+.pattern-list .preset-tab.pattern-drop-target{box-shadow:inset 0 0 0 2px #147ba9;background:#eef8fc}
+.pattern-drop-label{display:none!important}
+.pattern-list .pattern-drop-target .pattern-drop-label{display:grid!important;place-items:center;position:absolute;inset:0;margin:0;border-radius:inherit;background:#e3f4fb;color:#105b7c;font-weight:750;pointer-events:none}
+@media(pointer:coarse){.pattern-drag-note{display:none}}
 /* v1.1: fleet occupation and reverse expedition mapping */
 .occupation{margin-top:17px;padding:16px;border:1px solid #dbe6ed;border-radius:11px;background:#f8fbfe}
 .occupation h3{margin:0;font-size:13px}
@@ -1119,6 +1130,37 @@ function renderScheduleEntry(p,s){
  ${active?renderOverrides(row,exp,attr):''}
  </div>`;
 }
+function orderedPatterns(){
+ const remaining=new Map(state.presets.map(preset=>[preset.id,preset]));
+ const ordered=[];
+ for(const id of Array.isArray(state.presetOrder)?state.presetOrder:[]){
+  const preset=remaining.get(id);
+  if(preset){ordered.push(preset);remaining.delete(id);}
+ }
+ return [...ordered,...remaining.values()];
+}
+function copyPattern(source,id,name){
+ const copy=structuredClone(source);
+ copy.id=id;
+ copy.name=name;
+ const rowIds=new Map();
+ for(const row of copy.rows){
+  const oldId=row.id;
+  row.id=uid();
+  rowIds.set(oldId,row.id);
+ }
+ for(const departure of copy.schedule||[]){
+  departure.id=uid();
+  departure.rowId=rowIds.get(departure.rowId)||departure.rowId;
+ }
+ return copy;
+}
+function renderPatternTabs(selectedId){
+ return `<div class="preset-list pattern-list">${orderedPatterns().map((preset,index)=>`
+  <div class="pattern-gap" data-pattern-index="${index}" aria-hidden="true"></div>
+  <button type="button" class="preset-tab ${preset.id===selectedId?'selected':''}" draggable="true" data-action="choose-preset" data-pid="${esc(preset.id)}">${esc(preset.name)}<span>${preset.rows.reduce((n,row)=>n+E.clamp(row.count,0,200),0)}回 / 日</span><span class="pattern-drop-label" aria-hidden="true">ここにコピー</span></button>`
+ ).join('')}<div class="pattern-gap" data-pattern-index="${state.presets.length}" aria-hidden="true"></div></div>`;
+}
 function renderScheduler(){
  const p=presetById(ui.selectedPreset)||state.presets[0];if(!p)return '<div class="empty">運用パターンがありません。</div>';
  const period=E.computePlan(state,EXP).perPreset[p.id];
@@ -1130,7 +1172,8 @@ function renderScheduler(){
  const detail=`<details class="panel section" id="schedule-details" ${p.rows.some(row=>row.id===ui.expandedRow)?'open':''}><summary>既存の遠征・回数を確認</summary>${p.rows.map(row=>renderRow(row,'preset',p.id)).join('')}</details>`;
  const legacy=state.monthlyRows.length?`<details class="panel section" id="schedule-legacy-details"><summary>旧月次遠征データ（互換設定）</summary><p class="note">従来の月次加算設定です。必要に応じて新規運用パターンへ移行できます。</p>${state.monthlyRows.map(row=>renderRow(row,'monthly','')).join('')}${button('migrate-monthly','新規運用パターンに移行','btn primary')}</details>`:'';
  const top=`<section class="panel section"><div class="sectionhead"><div><h2>運用パターン</h2><p>遠征ごとの出発時刻と使用編成を設定します。「艦隊・装備」で登録した編成を割り当てると、大成功率・大発補正・補給費を編成から試算できます。編成未割当では通常成功ベースで獲得量を見積もります。</p></div><div class="row-wrap">${button('clone-preset','運用パターンをコピー')}${button('add-preset','＋ 新規')}</div></div>
- <div class="preset-list">${state.presets.map(x=>`<button type="button" class="preset-tab ${x.id===p.id?'selected':''}" data-action="choose-preset" data-pid="${esc(x.id)}">${esc(x.name)}<span>${x.rows.reduce((n,r)=>n+E.clamp(r.count,0,200),0)}回 / 日</span></button>`).join('')}</div>
+ ${renderPatternTabs(p.id)}
+ <p class="note pattern-drag-note">マウスでタブの間にドロップすると並べ替え、タブの上にドロップすると内容をコピーします。</p>
  <div class="row-wrap"><div class="field grow"><label>運用パターン名</label><input type="text" data-change="preset-name" data-pid="${esc(p.id)}" value="${esc(p.name)}" maxlength="50"></div>${button('remove-preset','削除','btn danger',`data-pid="${esc(p.id)}"`)}</div>
  <div class="schedule-day-start"><div class="field schedule-clock"><label>1日の基準時刻（4桁）</label><input type="text" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" autocomplete="off" placeholder="0500" value="${E.clockDigits(dayStart)}" data-change="schedule-base" data-pid="${esc(p.id)}" aria-label="1日の基準時刻（4桁）"></div><div class="note">この運用パターンの1日：<strong>${E.clockString(dayStart)} 〜 ${E.clockString(dayStart+1440)}</strong>。超過する予定も登録できますが、警告を表示します。</div></div>
  ${unavailableUI}
@@ -1539,7 +1582,11 @@ function handleClick(e){
  if(a==='schedule-remove'){update(()=>{const p=presetById(d.pid);if(!p)return;const s=p.schedule?.find(x=>x.id===d.sid);if(!s)return;const r=p.rows.find(x=>x.id===s.rowId);p.schedule=p.schedule.filter(x=>x.id!==s.id);if(r){r.count=Math.max(0,r.count-1);if(r.count===0)p.rows=p.rows.filter(x=>x.id!==r.id);}});return}
  update(()=>{
   if(a==='add-preset'||a==='clone-preset'){
-   const current=presetById(ui.selectedPreset);const p=a==='clone-preset'&&current?structuredClone(current):{id:'',name:`運用パターン${state.presets.length+1}`,dayStart:300,rows:[]};p.id=uid();if(a==='clone-preset'){p.name+=' のコピー';{const remap=new Map();p.rows.forEach(r=>{const old=r.id;r.id=uid();remap.set(old,r.id)});if(p.schedule)p.schedule.forEach(s=>{s.id=uid();s.rowId=remap.get(s.rowId)||s.rowId});}}state.presets.push(p);ui.selectedPreset=p.id;
+   const current=presetById(ui.selectedPreset);
+   const p=a==='clone-preset'&&current
+    ?copyPattern(current,uid(),current.name+' のコピー')
+    :{id:uid(),name:`運用パターン${state.presets.length+1}`,dayStart:300,rows:[]};
+   state.presets.push(p);ui.selectedPreset=p.id;
   }else if(a==='remove-preset'){
    if(state.presets.length<=1){alert('最低1つの運用パターンは必要です。');return}
    if(!confirm('運用パターンを削除しますか？週間割当や月間例外の参照も削除します。'))return;
@@ -1674,6 +1721,77 @@ document.addEventListener('keydown',e=>{
  const step=e.key==='ArrowDown'?1:-1;
  buttons[(current<0?(step>0?0:buttons.length-1):(current+step+buttons.length)%buttons.length)]?.focus();
 });
+let patternDrag=null;
+function highlightPatternDrop(target){
+ patternDrag.target?.classList.remove('pattern-drop-target');
+ target?.classList.add('pattern-drop-target');
+ patternDrag.target=target;
+}
+function clearPatternDrag(){
+ if(!patternDrag)return;
+ highlightPatternDrop(null);
+ patternDrag.source.classList.remove('pattern-drag-source');
+ patternDrag=null;
+}
+function patternDropTarget(event){
+ if(!patternDrag)return null;
+ const target=event.target.closest('.pattern-list [data-pattern-index], .pattern-list [data-pid]');
+ if(!target||target===patternDrag.source||target.closest('.pattern-list')!==patternDrag.list)return null;
+ return target;
+}
+function applyPatternDrop(sourceId,target){
+ const source=presetById(sourceId);
+ if(!source)return;
+ if(target.dataset.patternIndex!==undefined){
+  const order=orderedPatterns().map(preset=>preset.id);
+  const from=order.indexOf(sourceId),gap=Number(target.dataset.patternIndex);
+  const to=gap>from?gap-1:gap;
+  if(from===to)return;
+  order.splice(from,1);
+  order.splice(to,0,sourceId);
+  update(()=>{state.presetOrder=order;});
+  return;
+ }
+ const destination=presetById(target.dataset.pid);
+ if(!destination||destination===source)return;
+ if(!confirm(`「${source.name}」の内容を「${destination.name}」にコピーしますか？ コピー先の遠征予定・時刻設定は上書きされます。`))return;
+ update(()=>{
+  state.presets[state.presets.indexOf(destination)]=copyPattern(source,destination.id,destination.name);
+  ui.selectedPreset=destination.id;
+  ui.expandedDeparture='';
+  ui.expandedRow='';
+ });
+}
+document.addEventListener('dragstart',event=>{
+ const source=event.target.closest('.pattern-list [draggable=true]');
+ if(!source||!event.dataTransfer)return;
+ clearPatternDrag();
+ patternDrag={source,list:source.closest('.pattern-list'),target:null};
+ event.dataTransfer.effectAllowed='copyMove';
+ event.dataTransfer.setData('text/plain',source.dataset.pid);
+ source.classList.add('pattern-drag-source');
+});
+document.addEventListener('dragover',event=>{
+ if(!patternDrag)return;
+ const target=patternDropTarget(event);
+ if(patternDrag.target!==target)highlightPatternDrop(target);
+ if(!target)return;
+ event.preventDefault();
+ event.dataTransfer.dropEffect=target.dataset.patternIndex!==undefined?'move':'copy';
+});
+document.addEventListener('dragleave',event=>{
+ if(patternDrag&&event.target.closest('.pattern-list')===patternDrag.list&&!patternDrag.list.contains(event.relatedTarget)){
+  highlightPatternDrop(null);
+ }
+});
+document.addEventListener('drop',event=>{
+ const target=patternDropTarget(event),sourceId=patternDrag?.source.dataset.pid;
+ clearPatternDrag();
+ if(!target)return;
+ event.preventDefault();
+ applyPatternDrop(sourceId,target);
+});
+document.addEventListener('dragend',clearPatternDrag);
 document.addEventListener('click',handleClick);
 document.addEventListener('change',e=>{if(e.target.id==='ship-picker-landing-craft')ui.landingCraftOnly=e.target.checked;
  if(e.target.id==='ship-picker-type'||e.target.id==='ship-picker-landing-craft'||e.target.matches('[data-ship-stage]')){refreshShipPicker(e.target.closest('dialog'));return;}
