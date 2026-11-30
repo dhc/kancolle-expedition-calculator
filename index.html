@@ -1090,9 +1090,9 @@ function renderSchedulerTimeline(audit,preset){
  return `<section class="panel section"><div class="sectionhead"><div><h2>遠征タイムライン</h2><p>1日の範囲：${esc(startLabel)} 〜 ${esc(endLabel)}。左端が基準時刻、右端が翌日の基準時刻です。</p></div></div>
  <div class="timeline-head"><span></span><div class="timeline-hours">${hours.map(x=>{const t=E.clockString(base+x*60);return `<span title="${esc(t)}">${esc(t.slice(0,5))}</span>`}).join('')}</div></div>
  ${[2,3,4].map(slot=>`<div class="timeline-row"><div class="timeline-label">第${slot}艦隊</div><div class="timeline-track" data-drop-slot="${slot}" data-pid="${esc(preset.id)}">${bars(slot)}</div></div>`).join('')}
- <h3 style="margin-top:15px">未割当の遠征</h3><div class="timeline-unassigned" data-drop-slot="" data-pid="${esc(preset.id)}">${unassigned.length?unassigned.map(strip).join(''):'<span class="note">ここへドラッグすると割当を解除します。</span>'}</div>
+ ${audit.runs.length?`<h3 style="margin-top:15px">未割当の遠征</h3><div class="timeline-unassigned" data-drop-slot="" data-pid="${esc(preset.id)}">${unassigned.length?unassigned.map(strip).join(''):'<span class="note">ここへドラッグすると割当を解除します。</span>'}</div>
  ${overflow.length?`<h3>表示範囲外の遠征</h3><div class="timeline-unassigned">${overflow.map(strip).join('')}</div>`:''}
- <p class="note">青：通常遠征 ／ 紫：月次遠征 ／ 赤：重複</p><p class="note">遠征バーをドラッグして艦隊・出発時刻を変更できます（5分刻み）。未割当に戻しても遠征回数は維持します。赤色は同一艦隊内の時間重複です。斜線は触れない時間帯です。重複・基準時刻越えは警告のみで登録可能です。</p></section>`;
+ <p class="note">青：通常遠征 ／ 紫：月次遠征 ／ 赤：重複</p><p class="note">遠征バーをドラッグして艦隊・出発時刻を変更できます（5分刻み）。未割当に戻しても遠征回数は維持します。赤色は同一艦隊内の時間重複です。斜線は触れない時間帯です。重複・基準時刻越えは警告のみで登録可能です。</p>`:'<p class="note">遠征を追加すると、ここに配置できます。</p>'}</section>`;
 }
 function renderScheduleEntry(p,s){
  const exp=s.exp,row=s.row;
@@ -1178,13 +1178,14 @@ function renderScheduler(){
  <div class="schedule-day-start"><div class="field schedule-clock"><label>1日の基準時刻（4桁）</label><input type="text" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" autocomplete="off" placeholder="0500" value="${E.clockDigits(dayStart)}" data-change="schedule-base" data-pid="${esc(p.id)}" aria-label="1日の基準時刻（4桁）"></div><div class="note">この運用パターンの1日：<strong>${E.clockString(dayStart)} 〜 ${E.clockString(dayStart+1440)}</strong>。超過する予定も登録できますが、警告を表示します。</div></div>
  ${unavailableUI}
  </section>`;
+ const audit=E.scheduleAudit(p.scheduleEnabled?p:{...p,schedule:[]},EXP);
+ const timeline=renderSchedulerTimeline(audit,p);
  if(!p.scheduleEnabled){
   const inactive=`<section class="panel section"><div class="sectionhead"><div><h2>遠征計画</h2><p>遠征の種類・艦隊枠・出発時刻を登録します。</p></div>${button('schedule-add','＋ 遠征を追加','btn primary',`data-pid="${esc(p.id)}"`)}</div>
   ${p.rows.some(row=>Number(row.count)>0)?`<div class="notice">既存の遠征を1回ずつ計画に展開できます。収支設定は変更しません。</div>${button('schedule-enable','既存の遠征を計画に展開','btn',`data-pid="${esc(p.id)}"`)}`:'<div class="empty">遠征が登録されていません。「＋ 遠征を追加」から運用計画を作成します。</div>'}
   </section>`;
-  return `<div class="stack">${top}${inactive}${p.rows.length?detail:''}${legacy}</div>`;
+  return `<div class="stack">${top}${timeline}${inactive}${p.rows.length?detail:''}${legacy}</div>`;
  }
- const audit=E.scheduleAudit(p,EXP);
  const status=`<section class="panel section"><div class="row-between"><div><h2>遠征計画</h2><p class="note">合計 ${audit.runs.length}回 · 配置済 ${audit.placed}回 · 未配置 ${audit.missing}回</p></div><div class="row-wrap">${button('schedule-add','＋ 遠征を追加','btn primary',`data-pid="${esc(p.id)}"`)}${button('schedule-sort','艦隊・時刻順','btn',`data-pid="${esc(p.id)}"`)}<span class="chip ${audit.complete&&audit.runs.length?'green':'amber'}">${!audit.runs.length?'未登録':audit.missing?'未配置・要確認':audit.hard.length?'注意事項あり':'時刻割当完了'}</span></div></div>
  <p class="note">遠征の種類・艦隊枠・出発時刻を登録します。開始時刻は900→0900のように3桁入力を補完します。2400・2500などの翌日表記も使えます。基準時刻より前の通常時刻は翌日の出発です。遠征複製は帰投後の操作可能な時刻を使用します。時刻未設定でも収支を計算できます。</p>
  <div class="sumstrip"><span><strong>1日分の獲得期待値：</strong>${['fuel','ammo','steel','bauxite'].map((k,i)=>`${['燃','弾','鋼','ボ'][i]} ${fmt(period.earned[k])}`).join(' ／ ')}</span><span class="muted">${E.formatOccupation(period.occupation.totalMinutes)} / 延べ</span></div>
@@ -1196,7 +1197,7 @@ function renderScheduler(){
  ${audit.runs.length?audit.runs.map(x=>renderScheduleEntry(p,x)).join(''):'<div class="empty">遠征が登録されていません。「＋ 遠征を追加」から運用計画を作成します。</div>'}
  <div class="row-wrap" style="margin-top:12px">${button('schedule-disable','時刻・艦隊枠の割当を解除','btn danger',`data-pid="${esc(p.id)}"`)}</div>
  </section>`;
- return `<div class="stack">${top}${renderSchedulerTimeline(audit,p)}${status}${legacy}</div>`;
+ return `<div class="stack">${top}${timeline}${status}${legacy}</div>`;
 }
 
 function renderMappingGroups(rows,monthly,presetId){
