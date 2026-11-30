@@ -131,6 +131,9 @@
 .timeline-row{margin:8px 0}
 .timeline-label{font-size:12px;font-weight:800;color:#31546d}
 #timeline-catalog summary{cursor:pointer;font-weight:750}
+#timeline-catalog .exp-kind-filter,#timeline-catalog .exp-filter{padding:7px 0;border:0}
+.catalog-sort{padding:6px 0;border-bottom:1px solid #dce7ef}
+#catalog-count{margin-left:auto}
 .catalog-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(208px,100%),1fr));gap:6px;margin-top:10px}
 .catalog-choice{display:grid;align-content:space-between;gap:4px;min-width:0;padding:7px 8px;text-align:left;background:#f8fbfd;cursor:grab;user-select:none}
 .catalog-choice strong{overflow-wrap:anywhere}
@@ -888,11 +891,17 @@ function compareExpeditions(a,b,key,desc,mode){
 function expeditionMatches(exp,query,limit){
  return (exp.id+' '+exp.name).normalize('NFKC').toLowerCase().includes(query)&&exp.minutes<limit;
 }
-function expeditionFilterControls(){
- return `<div class="exp-filter"><div class="exp-filter-buttons" role="group" aria-label="所要時間フィルター"><span>所要時間</span>${EXP_FILTER_PRESETS.map(([value,label])=>`<button type="button" data-action="exp-time-filter" data-limit="${value}" aria-pressed="${value==='all'}" class="${value==='all'?'active':''}">${label}</button>`).join('')}</div><label class="exp-custom-limit hidden"><input type="number" min="1" step="1" value="90" aria-label="所要時間の上限（分）">分未満</label></div>`;
+function expeditionTimeLimit(filter,custom){
+ return filter==='all'?Infinity:filter==='custom'?(Number(custom)>0?Number(custom):Infinity):Number(filter);
 }
-function expeditionSortButton(key,label,cls=''){
- return `<button type="button" class="exp-sort ${cls}" data-action="exp-sort" data-key="${key}" aria-label="${label}で並べ替え" aria-pressed="${key==='id'}"><span>${label}</span><span class="exp-sort-arrow" aria-hidden="true">${key==='id'?'↓':'↕'}</span></button>`;
+function expeditionKindControls(kind='all'){
+ return `<div class="exp-filter-buttons exp-kind-filter" role="group" aria-label="遠征種別">${[['all','すべて'],['normal','通常'],['monthly','月次']].map(([key,label])=>`<button type="button" data-action="exp-kind" data-kind="${key}" class="${key===kind?'active':''}" aria-pressed="${key===kind}">${label}</button>`).join('')}</div>`;
+}
+function expeditionFilterControls(filter='all',custom=90){
+ return `<div class="exp-filter"><div class="exp-filter-buttons" role="group" aria-label="所要時間フィルター"><span>所要時間</span>${EXP_FILTER_PRESETS.map(([value,label])=>`<button type="button" data-action="exp-time-filter" data-limit="${value}" aria-pressed="${value===filter}" class="${value===filter?'active':''}">${label}</button>`).join('')}</div><label class="exp-custom-limit ${filter==='custom'?'':'hidden'}"><input type="number" min="1" step="1" value="${esc(custom)}" aria-label="所要時間の上限（分）">分未満</label></div>`;
+}
+function expeditionSortButton(key,label,cls='',activeKey='id',descending=false){
+ return `<button type="button" class="exp-sort ${cls}" data-action="exp-sort" data-key="${key}" aria-label="${label}で並べ替え" aria-pressed="${key===activeKey}"><span>${label}</span><span class="exp-sort-arrow" aria-hidden="true">${key!==activeKey?'↕':key==='id'||descending?'↓':'↑'}</span></button>`;
 }
 function expeditionSortHeader(){
  return `<div class="exp-sort-header exp-layout"><div class="exp-option-title">${expeditionSortButton('id','遠征名')}</div><span class="exp-option-meta"><span class="exp-resources">${RESOURCE_META.slice(0,4).map(([key,short])=>expeditionSortButton(key,short,'exp-res exp-res-'+key)).join('')}<span class="exp-sort-items">物資</span></span>${expeditionSortButton('minutes','時間','exp-time')}</span></div>`;
@@ -901,7 +910,7 @@ function refreshExpeditionList(picker){
  const results=picker.querySelector('.exp-picker-results'), list=results.querySelector('.exp-choice-list');
  const query=picker.querySelector('.exp-picker-search input').value.normalize('NFKC').trim().toLowerCase();
  const filter=picker.dataset.limit||'all',custom=picker.querySelector('.exp-custom-limit input');
- const limit=filter==='all'?Infinity:filter==='custom'?(custom.valueAsNumber>0?custom.valueAsNumber:Infinity):Number(filter);
+ const limit=expeditionTimeLimit(filter,custom.valueAsNumber);
  const key=picker.dataset.sort||'id',desc=picker.dataset.desc==='true';
  const choices=[...list.querySelectorAll('.exp-choice')];
  // Use original master index as deterministic tie-breaker and default order.
@@ -961,7 +970,7 @@ function expeditionPicker(selected,monthly,attrs){
  return `<div class="field exp-field"><label>遠征</label><details class="exp-picker">
   <summary class="exp-picker-trigger" data-exp-id="${esc(exp?.id||'')}" aria-label="遠征の選択：${esc(title)}"><span class="exp-option-title">${esc(title)}</span><span class="exp-caret" aria-hidden="true">▾</span>${exp?`<span class="exp-option-meta"><span class="exp-resources">${expeditionBadges(exp)}</span><span class="exp-time">${expeditionDuration(exp.minutes)}</span></span>`:''}</summary>
   <div class="exp-picker-menu"><div class="exp-picker-search"><input type="search" placeholder="遠征番号・名前で検索" aria-label="遠征を検索" autocomplete="off"><div class="exp-mode-switch" role="group" aria-label="報酬表示">${expeditionModeButtons()}</div></div>
-   ${monthly===null?`<div class="exp-filter-buttons exp-kind-filter" role="group" aria-label="遠征種別">${[['all','すべて'],['normal','通常'],['monthly','月次']].map(([key,label])=>`<button type="button" data-action="exp-kind" data-kind="${key}" class="${key==='all'?'active':''}" aria-pressed="${key==='all'}">${label}</button>`).join('')}</div>`:''}
+   ${monthly===null?expeditionKindControls():''}
    ${expeditionFilterControls()}
   <div class="exp-picker-results">${expeditionSortHeader()}<div class="exp-choice-list">${pool.map(x=>expeditionOption(x,x.id===selected,attrs)).join('')}</div></div>
   <div class="exp-picker-empty hidden">一致する遠征がありません</div><div class="exp-result-count" aria-live="polite">${pool.length} / ${pool.length} 件表示</div></div></details></div>`;
@@ -1103,18 +1112,37 @@ function sortScheduleDepartures(p){
 }
 function catalogExpeditions(){
  const fleet=fleetById(ui.catalogFleet),query=normalizeShipQuery(ui.catalogQuery);
- return EXP.filter(exp=>normalizeShipQuery(exp.id+' '+exp.name).includes(query)&&
-  (!ui.catalogMinutes||exp.minutes<=Number(ui.catalogMinutes))&&
-  (!fleet||E.matchesExpeditionFormation(exp,fleet)));
+ const kind=ui.catalogKind||'all',limit=expeditionTimeLimit(ui.catalogLimit||'all',ui.catalogCustomMinutes??90);
+ return EXP.filter(exp=>expeditionMatches(exp,query,limit)&&
+  (kind==='all'||(kind==='monthly')===!!exp.monthly)&&(!fleet||E.matchesExpeditionFormation(exp,fleet))
+ ).sort((a,b)=>compareExpeditions(a,b,ui.catalogSort||'id',ui.catalogDesc,expeditionRewardMode));
 }
-function renderCatalogChoices(){
- return catalogExpeditions().map(exp=>`<button type="button" class="btn catalog-choice" data-action="catalog-select" data-catalog-exp="${esc(exp.id)}" aria-pressed="${ui.catalogExp===exp.id}" title="${esc(expeditionTooltip(exp))}">
+function catalogSortControls(){
+ const keys=[['id','遠征名'],...RESOURCE_META.slice(0,4).map(([key,short,name])=>[key,name||short]),['minutes','時間']];
+ return keys.map(([key,label])=>expeditionSortButton(key,label,'',ui.catalogSort||'id',ui.catalogDesc)).join('');
+}
+function renderCatalogChoices(expeditions=catalogExpeditions()){
+ return expeditions.map(exp=>`<button type="button" class="btn catalog-choice" data-action="catalog-select" data-catalog-exp="${esc(exp.id)}" aria-pressed="${ui.catalogExp===exp.id}" title="${esc(expeditionTooltip(exp))}">
  <strong>${esc(exp.id)} · ${esc(exp.name)}${exp.monthly?' ［月次］':''}</strong><span class="exp-option-meta"><span class="exp-time">${expeditionDuration(exp.minutes)}</span><span class="exp-resources">${expeditionBadges(exp)}</span></span></button>`).join('')||
  '<p class="note">条件に一致する遠征がありません。使用編成や絞り込み条件を確認してください。</p>';
 }
 function refreshCatalog(){
- if(!catalogExpeditions().some(exp=>exp.id===ui.catalogExp))ui.catalogExp='';
- one('#catalog-choices').innerHTML=renderCatalogChoices();
+ const catalog=one('#timeline-catalog');
+ if(!catalog)return;
+ const expeditions=catalogExpeditions();
+ if(!expeditions.some(exp=>exp.id===ui.catalogExp))ui.catalogExp='';
+ catalog.querySelector('#catalog-choices').innerHTML=renderCatalogChoices(expeditions);
+ catalog.querySelector('#catalog-count').textContent=expeditions.length+' / '+EXP.length+' 件表示';
+ for(const button of catalog.querySelectorAll('[data-action="exp-kind"], [data-action="exp-time-filter"], [data-action="exp-reward-mode"], [data-action="exp-sort"]')){
+  const {action,kind,limit,mode,key}=button.dataset;
+  const active=action==='exp-kind'?kind===(ui.catalogKind||'all'):
+   action==='exp-time-filter'?limit===(ui.catalogLimit||'all'):
+   action==='exp-reward-mode'?mode===expeditionRewardMode:key===(ui.catalogSort||'id');
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
+  if(action==='exp-sort')button.querySelector('.exp-sort-arrow').textContent=active?(key==='id'||ui.catalogDesc?'↓':'↑'):'↕';
+ }
+ catalog.querySelector('.exp-custom-limit').classList.toggle('hidden',ui.catalogLimit!=='custom');
 }
 function renderExpeditionCatalog(preset){
  if(ui.catalogFleet&&!fleetById(ui.catalogFleet)){ui.catalogFleet='';ui.catalogExp='';}
@@ -1125,8 +1153,11 @@ function renderExpeditionCatalog(preset){
  <div class="row-wrap">
  ${selectField('使用編成',fleets,ui.catalogFleet||'','data-catalog-filter="catalogFleet" aria-label="遠征一覧の使用編成"')}
  <div class="field grow"><label for="catalog-query">遠征番号・名前</label><input id="catalog-query" type="text" data-catalog-filter="catalogQuery" value="${esc(ui.catalogQuery||'')}"></div>
- ${selectField('所要時間',[{value:'',label:'すべて'},{value:'60',label:'1時間以内'},{value:'180',label:'3時間以内'},{value:'360',label:'6時間以内'}],ui.catalogMinutes||'','data-catalog-filter="catalogMinutes" aria-label="遠征一覧の所要時間"')}
+ <div class="exp-mode-switch" role="group" aria-label="報酬表示">${expeditionModeButtons()}</div>
  </div>
+ ${expeditionKindControls(ui.catalogKind)}
+ ${expeditionFilterControls(ui.catalogLimit,ui.catalogCustomMinutes)}
+ <div class="catalog-sort row-wrap" role="group" aria-label="遠征一覧の並べ替え"><span class="note">並べ替え</span>${catalogSortControls()}<span id="catalog-count" class="note" aria-live="polite">${catalogExpeditions().length} / ${EXP.length} 件表示</span></div>
  <p class="note">編成で絞り込むと、隻数・艦種・旗艦の艦種が一致する遠征を表示します。Lv・装備などにも成功条件があります。</p>
  <div id="catalog-choices" class="catalog-choices">${renderCatalogChoices()}</div>
  </details>`;
@@ -1583,7 +1614,20 @@ function handleClick(e){
   dialog.close();update(()=>chooseShip(ship,d.value));return;
  }
  if(a==='ship-reset-master'){update(()=>{const ship=fleetById(d.fid)?.ships[Number(d.index)];if(ship)E.applyShipMaster(ship,true);});return;}
- if(a==='exp-reward-mode'){changeExpeditionRewardMode(d.mode);return;}
+ if(a==='exp-reward-mode'){changeExpeditionRewardMode(d.mode);refreshCatalog();return;}
+ const catalog=b.closest('#timeline-catalog');
+ if(catalog&&['exp-sort','exp-time-filter','exp-kind'].includes(a)){
+  if(a==='exp-sort'){
+   const same=(ui.catalogSort||'id')===d.key;
+   ui.catalogDesc=d.key!=='id'&&(same?!ui.catalogDesc:d.key!=='minutes');
+   ui.catalogSort=d.key;
+  }
+  if(a==='exp-time-filter')ui.catalogLimit=d.limit;
+  if(a==='exp-kind')ui.catalogKind=d.kind;
+  refreshCatalog();
+  if(a==='exp-time-filter'&&d.limit==='custom')catalog.querySelector('.exp-custom-limit input').focus();
+  return;
+ }
  if(a==='catalog-select'){
   ui.catalogExp=ui.catalogExp===d.catalogExp?'':d.catalogExp;
   for(const card of b.closest('#catalog-choices').querySelectorAll('[data-catalog-exp]')){
@@ -1809,6 +1853,7 @@ function parseDeck(raw){
 }
 // Combine text and duration filters without re-rendering the application.
 document.addEventListener('input',e=>{
+ if(e.target.matches('#timeline-catalog .exp-custom-limit input')){ui.catalogCustomMinutes=e.target.value;refreshCatalog();return;}
  if(e.target.dataset.catalogFilter==='catalogQuery'){ui.catalogQuery=e.target.value;refreshCatalog();return;}
  if(e.target.id==='ship-picker-query'){refreshShipPicker(e.target.closest('dialog'));return;}
  if(!e.target.matches('.exp-picker-search input,.exp-custom-limit input'))return;
