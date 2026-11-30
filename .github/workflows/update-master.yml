@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: develop
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -35,7 +35,7 @@ jobs:
             echo "No relevant changes"
             exit 0
           fi
-          open_prs=$(gh pr list --base develop --state open --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("automation/master-update-"))] | length')
+          open_prs=$(gh pr list --base main --state open --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("automation/master-update-"))] | length')
           if [ "$open_prs" -ne 0 ]; then
             echo "A master update PR is already open; review it first."
             exit 0
@@ -51,6 +51,6 @@ jobs:
             printf '%s\n' '公開APIマスタの自動更新です。独自調査データは変更していません。'
             printf '\n%s\n' '## データ差分（ID）' '~~~json'
             cat master-diff.json
-            printf '%s\n' '~~~' '抽出検証・整合性テスト済み。developへのマージ後、通常の公開手順でmainへ反映します。'
+            printf '%s\n' '~~~' '抽出検証・整合性テスト済み。mainへのマージ後、GitHub Pagesに反映されます。'
           } > /tmp/master-pr-body.md
-          gh pr create --base develop --head "$branch" --title '艦これマスタデータ更新' --body-file /tmp/master-pr-body.md
+          gh pr create --base main --head "$branch" --title '艦これマスタデータ更新' --body-file /tmp/master-pr-body.md
