@@ -596,14 +596,13 @@ function calendarCounts(r,period){
  return {counts,days:(end-start)/day,months:period==='weekly'?0:period==='monthly'?1:12,warnings,label:start.toISOString().slice(0,10)+' ～ '+new Date(+end-day).toISOString().slice(0,10)};
 }
 // Only verified representative formations should be added here. Unknown costs remain unknown.
-const SIMPLE_FORMATIONS={};
 function simpleExpRow(row,exp,settings){
- const formation=SIMPLE_FORMATIONS[exp.id];
- const ships=formation?.map(([fuel,ammo])=>({fuel,ammo,kira:!!row.kira}))||[];
- const fleet=formation?{id:'simple-standard',ships}:null;
  const prob=row.kira?clamp(settings.commonGreatPct,0,100):0;
- const cost=fleet?calcFuelCost({costMode:'fleet'},exp,fleet):null;
- return {...makeRow(exp.id),id:row.id,count:Math.round(clamp(row.count,0,200)),probMode:'manual',greatPct:prob,bonusMode:'manual',bonusPct:row.daihatsu?20:0,costMode:cost?'manual':'fleet',costFuel:cost?.fuel??0,costAmmo:cost?.ammo??0};
+ const [costFuel,costAmmo]=[row.costFuel,row.costAmmo].map(value=>
+  present(value)&&Number.isFinite(Number(value))&&Number(value)>=0?clamp(value,0,5000):null
+ );
+ const costMode=costFuel!==null&&costAmmo!==null?'manual':'fleet';
+ return {...makeRow(exp.id),id:row.id,count:Math.round(clamp(row.count,0,200)),probMode:'manual',greatPct:prob,bonusMode:'manual',bonusPct:row.daihatsu?20:0,costMode,costFuel,costAmmo};
 }
 function simpleCalculate(blocks,settings,expeditions){
  const map=new Map(expeditions.map(e=>[e.id,e])),total={earned:zero(),cost:zero(),unestimated:0,runs:0},results=[];
@@ -1845,13 +1844,14 @@ function simpleBlocks(){return state.simpleBlocks||[];}
 function newSimpleBlock(){return {id:uid(),name:'',multiplier:1,rows:[{id:uid(),expId:'02',count:1,daihatsu:false,kira:false}]};}
 function simpleTable(out){
  const keys=['fuel','ammo','steel','bauxite'];
- return `<div style="overflow-x:auto"><table class="monthtable"><thead><tr><th></th>${['燃料','弾薬','鋼材','ボーキ'].map(k=>'<th>'+k+'</th>').join('')}</tr></thead><tbody>${[['獲得量','earned'],['補給費','cost'],['純収支','net']].map(([label,k])=>`<tr><th>${label}</th>${keys.map(key=>`<td>${(k==='net'||k==='cost')&&out.unestimated>0&&['fuel','ammo'].includes(key)?'未確定':fmt(k==='net'?out.earned[key]-out.cost[key]:out[k][key])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${out.unestimated>0?`<p class="note">標準補給費未登録：${fmt(out.unestimated)}回。燃料・弾薬の補給費と純収支は未確定です。</p>`:''}`;
+ return `<div style="overflow-x:auto"><table class="monthtable"><thead><tr><th></th>${['燃料','弾薬','鋼材','ボーキ'].map(k=>'<th>'+k+'</th>').join('')}</tr></thead><tbody>${[['獲得量','earned'],['補給費','cost'],['純収支','net']].map(([label,k])=>`<tr><th>${label}</th>${keys.map(key=>`<td>${(k==='net'||k==='cost')&&out.unestimated>0&&['fuel','ammo'].includes(key)?'未入力':fmt(k==='net'?out.earned[key]-out.cost[key]:out[k][key])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${out.unestimated>0?`<p class="note">補給費未入力の遠征が ${fmt(out.unestimated)} 回あります。燃料・弾薬の純収支は、すべての補給費を入力すると表示されます。</p>`:''}`;
 }
 function renderSimple(){
  const blocks=simpleBlocks(),calc=E.simpleCalculate(blocks,state.settings,EXP);
- return `<div class="stack"><section class="panel section"><h2>簡易収支計算器</h2><p class="note">艦隊や時刻を設定せず、遠征名・回数・倍率から獲得量を概算します。</p><p class="note">「大発」ありは報酬＋20%と仮定します。「キラ」ありには下の大成功率を適用し、「キラ」なしは通常成功で計算します。</p><div class="row-wrap"><label for="simple-great-pct">キラありの大成功率</label><input id="simple-great-pct" type="number" min="0" max="100" step="1" value="${esc(state.settings.commonGreatPct)}" data-change="common" style="width:75px"><span>%</span></div><p class="note">実際の編成で大成功率や補給費を試算するには、「艦隊・装備」で艦隊を登録し、「スケジューラー」の「使用編成」に割り当てます。</p></section>
+ return `<div class="stack"><section class="panel section"><h2>簡易収支計算器</h2><p class="note">艦隊や時刻を設定せず、遠征名・回数・倍率から獲得量を概算します。純収支を見る場合は、1回あたりの補給燃料と補給弾薬を入力してください。消費しない資源は 0 を入力します。</p><p class="note">「大発」ありは報酬＋20%と仮定します。「キラ」ありには下の大成功率を適用し、「キラ」なしは通常成功で計算します。</p><div class="row-wrap"><label for="simple-great-pct">キラありの大成功率</label><input id="simple-great-pct" type="number" min="0" max="100" step="1" value="${esc(state.settings.commonGreatPct)}" data-change="common" style="width:75px"><span>%</span></div><p class="note">実際の編成で大成功率や補給費を試算するには、「艦隊・装備」で艦隊を登録し、「スケジューラー」の「使用編成」に割り当てます。</p></section>
  ${blocks.map((b,i)=>`<section class="panel section"><div class="row-wrap"><strong>条件 ${i+1}</strong><div class="field grow"><input type="text" placeholder="条件名（任意）" aria-label="条件名" data-change="simple-block" data-field="name" data-bid="${esc(b.id)}" value="${esc(b.name)}"></div>${button('simple-remove-block','削除','btn tiny danger',`data-bid="${esc(b.id)}"`)}</div>
- ${b.rows.map(row=>{const attr=`data-bid="${esc(b.id)}" data-rid="${esc(row.id)}"`;return `<div class="simple-row">${expeditionPicker(row.expId,null,attr)}${numberField('回数',row.count,`min="0" max="200" step="1" data-change="simple-row" data-field="count" ${attr}`,'count')}<label class="check-field"><input type="checkbox" data-change="simple-row" data-field="daihatsu" ${attr} ${row.daihatsu?'checked':''}>大発</label><label class="check-field"><input type="checkbox" data-change="simple-row" data-field="kira" ${attr} ${row.kira?'checked':''}>キラ</label>${button('simple-remove-row','削除','btn tiny danger',attr)}</div>`;}).join('')}
+ ${b.rows.map(row=>{const attr=`data-bid="${esc(b.id)}" data-rid="${esc(row.id)}"`;return `<div class="simple-row">${expeditionPicker(row.expId,null,attr)}${numberField('回数',row.count,`min="0" max="200" step="1" data-change="simple-row" data-field="count" ${attr}`,'count')}<label class="check-field"><input type="checkbox" data-change="simple-row" data-field="daihatsu" ${attr} ${row.daihatsu?'checked':''}>大発</label><label class="check-field"><input type="checkbox" data-change="simple-row" data-field="kira" ${attr} ${row.kira?'checked':''}>キラ</label>${numberField('補給燃料／回',row.costFuel,`min="0" max="5000" step="1" aria-label="補給燃料／回" data-change="simple-row" data-field="costFuel" ${attr}`,'narrow')}
+ ${numberField('補給弾薬／回',row.costAmmo,`min="0" max="5000" step="1" aria-label="補給弾薬／回" data-change="simple-row" data-field="costAmmo" ${attr}`,'narrow')}${button('simple-remove-row','削除','btn tiny danger',attr)}</div>`;}).join('')}
  ${button('simple-add-row','＋ 遠征を追加','btn',`data-bid="${esc(b.id)}"`)}
  <div class="row-wrap" style="margin:14px 0"><strong>×</strong>${numberField('倍率',b.multiplier,`min="0" max="100000" step="1" data-change="simple-block" data-field="multiplier" data-bid="${esc(b.id)}"`,'count')}<span>回分（日数など）</span></div>
  ${simpleTable(calc.results[i])}<div class="row-wrap" style="justify-content:flex-end"><span class="note">この条件を新しい運用パターンにコピーします。</span>${button('simple-export','スケジューラーへ出力','btn',`data-bid="${esc(b.id)}"`)}</div></section>`).join('')}

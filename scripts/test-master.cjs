@@ -138,6 +138,23 @@ assert.equal(E.simpleExpRow({kira:true},{id:'41'},{commonGreatPct:71}).greatPct,
 assert.equal(E.simpleExpRow({kira:false},{id:'41'},{commonGreatPct:71}).greatPct,0);
 console.log('Expedition great-success formulas, thresholds, and common/manual settings: OK');
 
+const simpleSupplyRow={id:'simple-supply',expId:'02',count:3,costFuel:15,costAmmo:0};
+const simpleSupply=row=>E.simpleCalculate([{multiplier:5,rows:[row]}],{},w.EXPEDITIONS).total;
+const enteredSupply=simpleSupply(simpleSupplyRow);
+assert.equal(enteredSupply.runs,15);
+assert.equal(enteredSupply.earned.ammo,1500);
+assert.equal(enteredSupply.cost.fuel,225);
+assert.equal(enteredSupply.cost.ammo,0);
+assert.equal(enteredSupply.unestimated,0);
+assert.equal(simpleSupply({...simpleSupplyRow,costAmmo:''}).unestimated,15);
+assert.equal(simpleSupply({id:'legacy-simple',expId:'02',count:3}).unestimated,15);
+assert.equal(simpleSupply({...simpleSupplyRow,costFuel:0}).unestimated,0);
+const exportedSupply=E.simpleExpRow(simpleSupplyRow,{id:'02'},{});
+assert.equal(exportedSupply.costMode,'manual');
+assert.equal(exportedSupply.costFuel,15);
+assert.equal(exportedSupply.costAmmo,0);
+console.log('Simple supply costs, multiplier, empty inputs, and scheduler export: OK');
+
 const supplyPlan=E.initial();
 const needsFleet={...E.makeRow('02'),id:'needs-fleet'};
 const needsAmmo={...E.makeRow('37'),id:'needs-ammo',fleetId:'partial'};
