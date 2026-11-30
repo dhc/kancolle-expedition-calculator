@@ -362,12 +362,11 @@ function equipmentTotals(fleet){
  const bonusSpecial=special<3?.02*special:special===3?[.05,.05,.052,.054,.054][Math.min(regular,4)]:[.054,.056,.058,.059,.06][Math.min(regular,4)];
  return {base,bonusStar,bonusSpecial,percent:(base+bonusStar+bonusSpecial)*100,drum,drumShips,slottedDrums,regular,special,unknown};
 }
-function getProb(row,fleet,commonPercent,exp){
+function getProb(row,fleet,exp){
  if(row.probMode==='manual')return {value:clamp(row.greatPct,0,100)/100,description:'個別指定'};
- const common=clamp(commonPercent,0,100)/100;
- if(row.probMode!=='fleet')return {value:common,description:'共通設定'};
- const ships=fleet?.ships||[];
- if(!ships.length)return {value:common,description:'編成情報なし→共通'};
+ if(!fleet)return {value:0,description:'編成未割当・通常成功ベース'};
+ const ships=fleet.ships||[];
+ if(!ships.length)return {value:0,description:'艦娘未登録・通常成功ベース'};
  const kira=ships.filter(ship=>ship.kira).length;
  const expId=exp?.id,dr=DRUM_GREAT[expId];
  if(dr){
@@ -381,7 +380,7 @@ function getProb(row,fleet,commonPercent,exp){
  }
  if(FLAGSHIP_PROB_IDS.has(expId)){
   const level=Number(ships[0].level);
-  if(!Number.isInteger(level)||level<1)return {value:common,description:'旗艦Lv不明→共通'};
+  if(!Number.isInteger(level)||level<1)return {value:0,description:'旗艦Lv未設定・通常成功ベース'};
   const percent=Math.min(100,Math.floor(16+15*kira+Math.sqrt(level)+level/10));
   return {value:percent/100,description:'旗艦Lv型（推定）'};
  }
@@ -427,8 +426,8 @@ function supplyCost(row,exp,fleet){
 function calcFuelCost(row,exp,fleet){
  return supplyCost(row,exp,fleet).cost??null;
 }
-function expeditionOutcome(row,exp,fleets,settings){
- const fleet=fleets.find(x=>String(x.id)===String(row.fleetId));const prob=getProb(row,fleet,settings.commonGreatPct,exp);const bonus=getBonus(row,fleet);
+function expeditionOutcome(row,exp,fleets){
+ const fleet=fleets.find(x=>String(x.id)===String(row.fleetId));const prob=getProb(row,fleet,exp);const bonus=getBonus(row,fleet);
  let earned=zero(),cost=zero(),detail={};const b=bonus.percent/100;
  for(const key of KEYS.slice(0,4)){
    const base=exp.rewards[key]||0;
@@ -476,19 +475,19 @@ function formatOccupation(minutes){
  const m=Math.round(minutes);
  return `${Math.floor(m/60)}時間${m%60?`${m%60}分`:''}`;
 }
-function sumPreset(preset,fleets,settings,expeditions,includeMonthly=true){
+function sumPreset(preset,fleets,expeditions,includeMonthly=true){
  const map=new Map(expeditions.map(x=>[x.id,x]));const earned=zero(),cost=zero(),details=[];let allCostKnown=true,runs=0,unestimated=0;
  for(const row of preset?.rows||[]){const exp=map.get(row.expId);const count=clamp(row.count,0,200);if(!exp||count===0||(!includeMonthly&&exp.monthly))continue;
- const v=expeditionOutcome(row,exp,fleets,settings);add(earned,v.earned,count);
+ const v=expeditionOutcome(row,exp,fleets);add(earned,v.earned,count);
  if(v.costKnown)add(cost,v.cost,count);else{allCostKnown=false;unestimated+=count;}
  runs+=count;details.push({...v,count,row});}
  return {earned,cost,allCostKnown,runs,unestimated,details,occupation:occupationForRows(preset?.rows,fleets,expeditions,includeMonthly?null:false)};
 }
-function sumMonthly(monthlyRows,fleets,settings,expeditions){
+function sumMonthly(monthlyRows,fleets,expeditions){
  const earned=zero(),cost=zero(),details=[];let allCostKnown=true,runs=0,unestimated=0;
  const m=new Map(expeditions.map(x=>[x.id,x]));
  for(const row of monthlyRows||[]){const exp=m.get(row.expId);if(!exp||!exp.monthly)continue;const count=clamp(row.count,0,1);if(!count)continue;
- let v=expeditionOutcome(row,exp,fleets,settings);add(earned,v.earned,count);if(v.costKnown)add(cost,v.cost,count);else{allCostKnown=false;unestimated+=count;}runs+=count;details.push({...v,count,row});}
+ let v=expeditionOutcome(row,exp,fleets);add(earned,v.earned,count);if(v.costKnown)add(cost,v.cost,count);else{allCostKnown=false;unestimated+=count;}runs+=count;details.push({...v,count,row});}
  return {earned,cost,allCostKnown,runs,unestimated,details,occupation:occupationForRows(monthlyRows,fleets,expeditions,true)};
 }
 // Cabinet Office confirmed national holidays, substitute and citizens' holidays.
@@ -556,7 +555,7 @@ function simpleCalculate(blocks,settings,expeditions){
  const map=new Map(expeditions.map(e=>[e.id,e])),total={earned:zero(),cost:zero(),unestimated:0,runs:0},results=[];
  for(const block of blocks||[]){
   const out={earned:zero(),cost:zero(),unestimated:0,runs:0},mult=clamp(block.multiplier,0,100000);
-  for(const row of block.rows||[]){const exp=map.get(row.expId);if(!exp)continue;const normalized=simpleExpRow(row,exp,settings),n=normalized.count*mult,v=expeditionOutcome(normalized,exp,[],settings);add(out.earned,v.earned,n);if(v.costKnown)add(out.cost,v.cost,n);else out.unestimated+=n;out.runs+=n;}
+  for(const row of block.rows||[]){const exp=map.get(row.expId);if(!exp)continue;const normalized=simpleExpRow(row,exp,settings),n=normalized.count*mult,v=expeditionOutcome(normalized,exp,[]);add(out.earned,v.earned,n);if(v.costKnown)add(out.cost,v.cost,n);else out.unestimated+=n;out.runs+=n;}
   add(total.earned,out.earned);add(total.cost,out.cost);total.unestimated+=out.unestimated;total.runs+=out.runs;results.push(out);
  }
  return {total,results};
@@ -567,22 +566,22 @@ function monthlyAllocation(state,expeditions,counts,cap,warnings,includeLegacy=t
   const exp=map.get(row.expId);if(!exp||n<=0)return;
   const before=used.get(exp.id)||0,allowed=Math.max(0,Math.min(n,cap-before));used.set(exp.id,before+allowed);
   if(n>allowed+1e-8)warnings.push(exp.name+'：月次遠征の重複分を除外しました（暦月1回の概算）。');
-  if(!allowed)return;const v=expeditionOutcome(row,exp,state.fleets||[],state.settings||{commonGreatPct:80});add(out.earned,v.earned,allowed);if(v.costKnown)add(out.cost,v.cost,allowed);else{out.unestimated+=allowed;out.costIssues.push({exp,row,preset,issue:v.costIssue});}out.runs+=allowed;out.minutes+=exp.minutes*allowed;
+  if(!allowed)return;const v=expeditionOutcome(row,exp,state.fleets||[]);add(out.earned,v.earned,allowed);if(v.costKnown)add(out.cost,v.cost,allowed);else{out.unestimated+=allowed;out.costIssues.push({exp,row,preset,issue:v.costIssue});}out.runs+=allowed;out.minutes+=exp.minutes*allowed;
  }
  for(const p of state.presets||[])for(const row of p.rows||[])put(row,clamp(row.count,0,200)*(counts[p.id]||0),p);
  if(includeLegacy)for(const row of state.monthlyRows||[])put(row,clamp(row.count,0,1));
  return out;
 }
 function computePlan(state,expeditions){
- const presets=state.presets||[],fleets=state.fleets||[],settings=state.settings||{commonGreatPct:80};
- const perPreset=Object.fromEntries(presets.map(p=>[p.id,sumPreset(p,fleets,settings,expeditions)]));
- const recurring=Object.fromEntries(presets.map(p=>[p.id,sumPreset(p,fleets,settings,expeditions,false)]));
+ const presets=state.presets||[],fleets=state.fleets||[];
+ const perPreset=Object.fromEntries(presets.map(p=>[p.id,sumPreset(p,fleets,expeditions)]));
+ const recurring=Object.fromEntries(presets.map(p=>[p.id,sumPreset(p,fleets,expeditions,false)]));
  const recurringIssues=counts=>presets.flatMap(p=>(counts[p.id]||0)>1e-8
   ?recurring[p.id].details.filter(v=>v.costIssue).map(v=>({exp:v.exp,row:v.row,preset:p,issue:v.costIssue}))
   :[]);
  const rules=operationRules(state);
  if(rules.mode==='calendar'){
-  const once=sumMonthly(state.monthlyRows,fleets,settings,expeditions),warnings=[],periods={},dayCounts={};
+  const once=sumMonthly(state.monthlyRows,fleets,expeditions),warnings=[],periods={},dayCounts={};
   for(const period of ['weekly','monthly','yearly']){
    const c=calendarCounts(rules,period),out={earned:zero(),cost:zero(),runs:0,unestimated:0,minutes:0,costIssues:recurringIssues(c.counts)};
    for(const [id,n] of Object.entries(c.counts)){const p=recurring[id];if(!p)continue;add(out.earned,p.earned,n);add(out.cost,p.cost,n);out.runs+=p.runs*n;out.unestimated+=p.unestimated*n;out.minutes+=p.occupation.totalMinutes*n;}
@@ -613,7 +612,7 @@ function computePlan(state,expeditions){
    monthMinutes+=allowed*(replacement.occupation.totalMinutes-origin.occupation.totalMinutes);
    monthlyDays[x.replaceId]=(monthlyDays[x.replaceId]||0)-allowed;monthlyDays[x.presetId]=(monthlyDays[x.presetId]||0)+allowed;
  }
- const once=sumMonthly(state.monthlyRows,fleets,settings,expeditions);
+ const once=sumMonthly(state.monthlyRows,fleets,expeditions);
  const monthly=monthlyAllocation(state,expeditions,monthlyDays,1,warnings);add(monthEarn,monthly.earned);add(monthCost,monthly.cost);monthRuns+=monthly.runs;monthUnknown+=monthly.unestimated;monthMinutes+=monthly.minutes;
  const yearEarn=add(zero(),monthEarn,12),yearCost=add(zero(),monthCost,12);
  const monthIssues=[...recurringIssues(monthlyDays),...monthly.costIssues];
@@ -624,7 +623,7 @@ function computePlan(state,expeditions){
    perPreset,monthlyOnce:once,warnings,allocDays,MONTH_WEEKS
  };
 }
-function makeRow(expId){return {id:Math.random().toString(36).slice(2,10),expId,count:1,fleetId:'',probMode:'common',greatPct:80,bonusMode:'none',bonusPct:0,costMode:'fleet',costFuel:0,costAmmo:0};}
+function makeRow(expId){return {id:Math.random().toString(36).slice(2,10),expId,count:1,fleetId:'',probMode:'fleet',greatPct:0,bonusMode:'none',bonusPct:0,costMode:'fleet',costFuel:0,costAmmo:0};}
 function initial(){return {version:1,settings:{commonGreatPct:80},presets:[{id:'p1',name:'平日運用',dayStart:300,rows:[]},{id:'p2',name:'休日運用',dayStart:300,rows:[]},{id:'p3',name:'メンテ日運用',dayStart:300,rows:[]}],weekly:[{presetId:'p1',days:5},{presetId:'p2',days:2}],exceptions:[],monthlyRows:[],fleets:[]};}
 
 // A scheduled run occupies one expedition slot, regardless of the selected ship formation.
@@ -929,7 +928,7 @@ function button(action,label,className='btn',attrs=''){return `<button type="but
 function outcomeSummary(v,count){const vals=['fuel','ammo','steel','bauxite'].map(k=>fmt((v.earned[k]||0)*count,0));return `燃 ${vals[0]} ／ 弾 ${vals[1]} ／ 鋼 ${vals[2]} ／ ボ ${vals[3]}`}
 function renderRow(row,scope,pid){
  const monthly=scope==='monthly';const exp=EXP_MAP.get(row.expId);if(!exp)return '';
- const fleet=fleetById(row.fleetId);const v=E.expeditionOutcome(row,exp,state.fleets,state.settings),active=ui.expandedRow===row.id;
+ const fleet=fleetById(row.fleetId);const v=E.expeditionOutcome(row,exp,state.fleets),active=ui.expandedRow===row.id;
  const attr=`data-scope="${scope}" data-pid="${esc(pid)}" data-rid="${esc(row.id)}"`;
  const drumWarning=E.drumRequirementWarning(fleet,exp.id);
  const rateText=`大成功 ${fmt(v.prob.value*100,0)}%（${esc(v.prob.description)}）`;
@@ -948,7 +947,7 @@ function renderRow(row,scope,pid){
 }
 function renderOverrides(row,exp,attr){
  return `<div class="entry-advanced"><h3>獲得補正・大成功率</h3><div class="cols-form">
- ${selectField('大成功率の指定',[{value:'common',label:'共通確率'},{value:'manual',label:'個別指定'},{value:'fleet',label:'編成から推定'}],row.probMode,`data-change="row" data-field="probMode" ${attr}`)}
+ ${selectField('大成功率の指定',[{value:'fleet',label:'編成から推定'},{value:'manual',label:'個別指定'}],row.probMode==='manual'?'manual':'fleet',`data-change="row" data-field="probMode" ${attr}`)}
  ${numberField('個別大成功率 (%)',row.greatPct,`data-change="row" data-field="greatPct" min="0" max="100" step="1" ${attr} ${row.probMode!=='manual'?'disabled':''}`,'grow')}
  ${selectField('大発・特大発補正',[{value:'none',label:'補正なし'},{value:'manual',label:'手動補正率'},{value:'fleet',label:'編成の装備から計算'}],row.bonusMode,`data-change="row" data-field="bonusMode" ${attr}`)}
  ${numberField('手動獲得補正 (%)',row.bonusPct,`data-change="row" data-field="bonusPct" min="0" max="100" step=".1" ${attr} ${row.bonusMode!=='manual'?'disabled':''}`,'grow')}
@@ -1086,7 +1085,7 @@ function renderSchedulerTimeline(audit,preset){
 }
 function renderScheduleEntry(p,s){
  const exp=s.exp,row=s.row;
- const result=E.expeditionOutcome(row,exp,state.fleets,state.settings);
+ const result=E.expeditionOutcome(row,exp,state.fleets);
  const active=ui.expandedDeparture===s.id;
  const manual='（手入力）';
  const cost=result.costKnown?`補給費 燃料 ${fmt(result.cost.fuel)} ／ 弾薬 ${fmt(result.cost.ammo)}${row.costMode==='manual'?manual:''}`:'補給費 未計算';
@@ -1130,7 +1129,7 @@ function renderScheduler(){
  <p class="note">例：0900〜1800、2300〜0700。日付をまたぐ設定も可能です。登録済みの出発予定は自動変更しません。</p></section>`;
  const detail=`<details class="panel section" id="schedule-details" ${p.rows.some(row=>row.id===ui.expandedRow)?'open':''}><summary>既存の遠征・回数を確認</summary>${p.rows.map(row=>renderRow(row,'preset',p.id)).join('')}</details>`;
  const legacy=state.monthlyRows.length?`<details class="panel section" id="schedule-legacy-details"><summary>旧月次遠征データ（互換設定）</summary><p class="note">従来の月次加算設定です。必要に応じて新規プリセットへ移行できます。</p>${state.monthlyRows.map(row=>renderRow(row,'monthly','')).join('')}${button('migrate-monthly','新規プリセットに移行','btn primary')}</details>`:'';
- const top=`<section class="panel section"><div class="sectionhead"><div><h2>運用プリセット</h2><p>遠征ごとの出発時刻と使用編成を設定します。「艦隊・装備」で登録した編成を割り当てると、大成功率・大発補正・補給費を編成から試算できます。編成の割り当ては任意です。</p></div><div class="row-wrap">${button('clone-preset','プリセットをコピー')}${button('add-preset','＋ 新規')}</div></div>
+ const top=`<section class="panel section"><div class="sectionhead"><div><h2>運用プリセット</h2><p>遠征ごとの出発時刻と使用編成を設定します。「艦隊・装備」で登録した編成を割り当てると、大成功率・大発補正・補給費を編成から試算できます。編成未割当では通常成功ベースで獲得量を見積もります。</p></div><div class="row-wrap">${button('clone-preset','プリセットをコピー')}${button('add-preset','＋ 新規')}</div></div>
  <div class="preset-list">${state.presets.map(x=>`<button type="button" class="preset-tab ${x.id===p.id?'selected':''}" data-action="choose-preset" data-pid="${esc(x.id)}">${esc(x.name)}<span>${x.rows.reduce((n,r)=>n+E.clamp(r.count,0,200),0)}回 / 日</span></button>`).join('')}</div>
  <div class="row-wrap"><div class="field grow"><label>プリセット名</label><input type="text" data-change="preset-name" data-pid="${esc(p.id)}" value="${esc(p.name)}" maxlength="50"></div>${button('remove-preset','削除','btn danger',`data-pid="${esc(p.id)}"`)}</div>
  <div class="schedule-day-start"><div class="field schedule-clock"><label>1日の基準時刻（4桁）</label><input type="text" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" autocomplete="off" placeholder="0500" value="${E.clockDigits(dayStart)}" data-change="schedule-base" data-pid="${esc(p.id)}" aria-label="1日の基準時刻（4桁）"></div><div class="note">このプリセットの1日：<strong>${E.clockString(dayStart)} 〜 ${E.clockString(dayStart+1440)}</strong>。超過する予定も登録できますが、警告を表示します。</div></div>
@@ -1254,7 +1253,7 @@ function simpleTable(out){
 }
 function renderSimple(){
  const blocks=simpleBlocks(),calc=E.simpleCalculate(blocks,state.settings,EXP);
- return `<div class="stack"><section class="panel section"><h2>簡易収支計算器</h2><p class="note">艦隊や時刻を設定せず、遠征名・回数・倍率から獲得量を概算します。</p><p class="note">「大発」ありは報酬＋20%、「キラ」ありは共通大成功率（現在 ${fmt(state.settings.commonGreatPct)}%）で概算します。「キラ」なしは通常成功で計算します。</p><p class="note">実際の編成で大成功率や補給費を試算するには、「艦隊・装備」で艦隊を登録し、「スケジューラー」の「使用編成」に割り当てます。</p></section>
+ return `<div class="stack"><section class="panel section"><h2>簡易収支計算器</h2><p class="note">艦隊や時刻を設定せず、遠征名・回数・倍率から獲得量を概算します。</p><p class="note">「大発」ありは報酬＋20%と仮定します。「キラ」ありには下の大成功率を適用し、「キラ」なしは通常成功で計算します。</p><div class="row-wrap"><label for="simple-great-pct">キラありの大成功率</label><input id="simple-great-pct" type="number" min="0" max="100" step="1" value="${esc(state.settings.commonGreatPct)}" data-change="common" style="width:75px"><span>%</span></div><p class="note">実際の編成で大成功率や補給費を試算するには、「艦隊・装備」で艦隊を登録し、「スケジューラー」の「使用編成」に割り当てます。</p></section>
  ${blocks.map((b,i)=>`<section class="panel section"><div class="row-wrap"><strong>条件 ${i+1}</strong><div class="field grow"><input type="text" placeholder="条件名（任意）" aria-label="条件名" data-change="simple-block" data-field="name" data-bid="${esc(b.id)}" value="${esc(b.name)}"></div>${button('simple-remove-block','削除','btn tiny danger',`data-bid="${esc(b.id)}"`)}</div>
  ${b.rows.map(row=>{const attr=`data-bid="${esc(b.id)}" data-rid="${esc(row.id)}"`;return `<div class="simple-row">${expeditionPicker(row.expId,null,attr)}${numberField('回数',row.count,`min="0" max="200" step="1" data-change="simple-row" data-field="count" ${attr}`,'count')}<label class="check-field"><input type="checkbox" data-change="simple-row" data-field="daihatsu" ${attr} ${row.daihatsu?'checked':''}>大発</label><label class="check-field"><input type="checkbox" data-change="simple-row" data-field="kira" ${attr} ${row.kira?'checked':''}>キラ</label>${button('simple-remove-row','削除','btn tiny danger',attr)}</div>`;}).join('')}
  ${button('simple-add-row','＋ 遠征を追加','btn',`data-bid="${esc(b.id)}"`)}
@@ -1547,11 +1546,11 @@ function handleClick(e){
    state.operationRules??=E.operationRules(state);if(state.operationRules){const r=state.operationRules;for(const k of ['normalId','holidayId','maintenanceId'])if(r[k]===d.pid)r[k]='';r.extraExceptions=(r.extraExceptions||[]).filter(x=>x.presetId!==d.pid&&x.replaceId!==d.pid);for(const map of [r.weekdays||{},r.overrides||{}])for(const k of Object.keys(map))if(map[k]===d.pid)map[k]='';}state.presets=state.presets.filter(p=>p.id!==d.pid);state.weekly=state.weekly.filter(x=>x.presetId!==d.pid);state.exceptions=state.exceptions.filter(x=>x.presetId!==d.pid&&x.replaceId!==d.pid);ui.selectedPreset=state.presets[0].id;
   }else if(a==='add-row'){const p=presetById(d.pid);p?.rows.push(E.makeRow('05'));}
   else if(a==='add-row-for-fleet'){
-   const p=presetById(d.pid);if(p){const row=E.makeRow('05');row.fleetId=d.fid||'';if(row.fleetId){row.probMode='fleet';row.bonusMode='fleet'}p.rows.push(row);}
+   const p=presetById(d.pid);if(p){const row=E.makeRow('05');row.fleetId=d.fid||'';if(row.fleetId)row.bonusMode='fleet';p.rows.push(row);}
   }
   else if(a==='add-monthly')state.monthlyRows.push(E.makeRow('A4'));
   else if(a==='add-monthly-for-fleet'){
-   const row=E.makeRow('A4');row.fleetId=d.fid||'';if(row.fleetId){row.probMode='fleet';row.bonusMode='fleet'}state.monthlyRows.push(row);
+   const row=E.makeRow('A4');row.fleetId=d.fid||'';if(row.fleetId)row.bonusMode='fleet';state.monthlyRows.push(row);
   }
   else if(a==='remove-row'){const {arr}=findRow(b);if(arr)arr.splice(arr.findIndex(x=>x.id===d.rid),1);ui.expandedRow='';}
   else if(a==='add-week')state.weekly.push({presetId:state.presets[0]?.id||'',days:0});
@@ -1611,7 +1610,7 @@ function handleChange(e){const t=e.target,d=t.dataset,type=d.change;if(!type)ret
   if(!p||!entry||!row)return;
   if(d.field==='formationId'){
    update(()=>{splitScheduleRow(p,entry);const changed=p.rows.find(x=>x.id===entry.rowId);changed.fleetId=t.value;
-     if(t.value){if(changed.probMode==='common')changed.probMode='fleet';if(changed.bonusMode==='none')changed.bonusMode='fleet';}});
+     if(t.value&&changed.bonusMode==='none')changed.bonusMode='fleet';});
    return;
   }
   const parsed=d.field==='start'?E.departureClock(t.value,E.dayStartMinutes(p)):null;
@@ -1629,7 +1628,7 @@ function handleChange(e){const t=e.target,d=t.dataset,type=d.change;if(!type)ret
    const preset=presetById(d.pid),entry=preset?.schedule?.find(x=>x.id===d.sid);
    if(entry){splitScheduleRow(preset,entry);row=preset.rows.find(x=>x.id===entry.rowId);}
   }
-  if(row){const firstFleet=d.field==='fleetId'&&!row.fleetId&&!!v;row[d.field]=v;if(firstFleet){if(row.probMode==='common')row.probMode='fleet';if(row.bonusMode==='none')row.bonusMode='fleet';}if(d.field==='count')row.count=E.clamp(v,0,d.scope==='monthly'?1:200)}}
+  if(row){const firstFleet=d.field==='fleetId'&&!row.fleetId&&!!v;row[d.field]=v;if(firstFleet&&row.bonusMode==='none')row.bonusMode='fleet';if(d.field==='count')row.count=E.clamp(v,0,d.scope==='monthly'?1:200)}}
  else if(type==='weekly')state.weekly[Number(d.index)][d.field]=d.field==='days'?E.clamp(v,0,7):v;
  else if(type==='exception')state.exceptions[Number(d.index)][d.field]=d.field==='count'?E.clamp(v,0,31):v;
  else if(type==='preset-name'){const p=presetById(d.pid);if(p)p.name=t.value.slice(0,50)||'名称未設定'}
@@ -1791,8 +1790,6 @@ document.addEventListener('toggle',e=>{
 },true);
 window.addEventListener('resize',()=>document.querySelectorAll('.exp-picker[open]').forEach(positionExpeditionMenu));
 window.addEventListener('scroll',()=>document.querySelectorAll('.exp-picker[open]').forEach(positionExpeditionMenu),{passive:true});
-const oldRender=render;
-render=function(){oldRender();const summary=document.querySelector('.summary');if(!summary)return;const bar=document.createElement('div');bar.className='row-wrap';bar.style.cssText='margin-top:12px;padding-top:12px;border-top:1px solid #e5eef3;';bar.innerHTML=`<span class="note strong">共通大成功率（概算用）</span><input type="number" aria-label="共通大成功率" min="0" max="100" step="1" value="${state.settings.commonGreatPct}" data-change="common" style="width:75px"><span class="note">%　「共通確率」の遠征、「編成から推定」で情報が足りない遠征、簡易計算の「キラ」ありに適用します。</span>`;summary.appendChild(bar);};
 schedulePresets();
 persist();
 render();
