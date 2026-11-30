@@ -1120,7 +1120,7 @@ function renderScheduleEntry(p,s){
  </div>`;
 }
 function renderScheduler(){
- const p=presetById(ui.selectedPreset)||state.presets[0];if(!p)return '<div class="empty">プリセットがありません。</div>';
+ const p=presetById(ui.selectedPreset)||state.presets[0];if(!p)return '<div class="empty">運用パターンがありません。</div>';
  const period=E.computePlan(state,EXP).perPreset[p.id];
  const dayStart=E.dayStartMinutes(p);
  const unavailable=Array.isArray(p.unavailablePeriods)?p.unavailablePeriods:[];
@@ -1128,11 +1128,11 @@ function renderScheduler(){
  ${unavailable.length?unavailable.map((period,i)=>`<div class="schedule-away-row"><div class="field schedule-clock"><label>開始（4桁）</label><input type="text" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" autocomplete="off" value="${E.clockDigits(period.start)}" data-change="schedule-away" data-field="start" data-index="${i}" data-pid="${esc(p.id)}" aria-label="触れない時間帯 ${i+1} 開始"></div><span class="away-separator">〜</span><div class="field schedule-clock"><label>終了（4桁）</label><input type="text" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" autocomplete="off" value="${E.clockDigits(period.end)}" data-change="schedule-away" data-field="end" data-index="${i}" data-pid="${esc(p.id)}" aria-label="触れない時間帯 ${i+1} 終了"></div>${button('schedule-away-remove','削除','btn tiny danger',`data-pid="${esc(p.id)}" data-index="${i}"`)}</div>`).join(''):'<p class="note">未登録：従来どおり帰投直後に複製します。</p>'}
  <p class="note">例：0900〜1800、2300〜0700。日付をまたぐ設定も可能です。登録済みの出発予定は自動変更しません。</p></section>`;
  const detail=`<details class="panel section" id="schedule-details" ${p.rows.some(row=>row.id===ui.expandedRow)?'open':''}><summary>既存の遠征・回数を確認</summary>${p.rows.map(row=>renderRow(row,'preset',p.id)).join('')}</details>`;
- const legacy=state.monthlyRows.length?`<details class="panel section" id="schedule-legacy-details"><summary>旧月次遠征データ（互換設定）</summary><p class="note">従来の月次加算設定です。必要に応じて新規プリセットへ移行できます。</p>${state.monthlyRows.map(row=>renderRow(row,'monthly','')).join('')}${button('migrate-monthly','新規プリセットに移行','btn primary')}</details>`:'';
- const top=`<section class="panel section"><div class="sectionhead"><div><h2>運用プリセット</h2><p>遠征ごとの出発時刻と使用編成を設定します。「艦隊・装備」で登録した編成を割り当てると、大成功率・大発補正・補給費を編成から試算できます。編成未割当では通常成功ベースで獲得量を見積もります。</p></div><div class="row-wrap">${button('clone-preset','プリセットをコピー')}${button('add-preset','＋ 新規')}</div></div>
+ const legacy=state.monthlyRows.length?`<details class="panel section" id="schedule-legacy-details"><summary>旧月次遠征データ（互換設定）</summary><p class="note">従来の月次加算設定です。必要に応じて新規運用パターンへ移行できます。</p>${state.monthlyRows.map(row=>renderRow(row,'monthly','')).join('')}${button('migrate-monthly','新規運用パターンに移行','btn primary')}</details>`:'';
+ const top=`<section class="panel section"><div class="sectionhead"><div><h2>運用パターン</h2><p>遠征ごとの出発時刻と使用編成を設定します。「艦隊・装備」で登録した編成を割り当てると、大成功率・大発補正・補給費を編成から試算できます。編成未割当では通常成功ベースで獲得量を見積もります。</p></div><div class="row-wrap">${button('clone-preset','運用パターンをコピー')}${button('add-preset','＋ 新規')}</div></div>
  <div class="preset-list">${state.presets.map(x=>`<button type="button" class="preset-tab ${x.id===p.id?'selected':''}" data-action="choose-preset" data-pid="${esc(x.id)}">${esc(x.name)}<span>${x.rows.reduce((n,r)=>n+E.clamp(r.count,0,200),0)}回 / 日</span></button>`).join('')}</div>
- <div class="row-wrap"><div class="field grow"><label>プリセット名</label><input type="text" data-change="preset-name" data-pid="${esc(p.id)}" value="${esc(p.name)}" maxlength="50"></div>${button('remove-preset','削除','btn danger',`data-pid="${esc(p.id)}"`)}</div>
- <div class="schedule-day-start"><div class="field schedule-clock"><label>1日の基準時刻（4桁）</label><input type="text" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" autocomplete="off" placeholder="0500" value="${E.clockDigits(dayStart)}" data-change="schedule-base" data-pid="${esc(p.id)}" aria-label="1日の基準時刻（4桁）"></div><div class="note">このプリセットの1日：<strong>${E.clockString(dayStart)} 〜 ${E.clockString(dayStart+1440)}</strong>。超過する予定も登録できますが、警告を表示します。</div></div>
+ <div class="row-wrap"><div class="field grow"><label>運用パターン名</label><input type="text" data-change="preset-name" data-pid="${esc(p.id)}" value="${esc(p.name)}" maxlength="50"></div>${button('remove-preset','削除','btn danger',`data-pid="${esc(p.id)}"`)}</div>
+ <div class="schedule-day-start"><div class="field schedule-clock"><label>1日の基準時刻（4桁）</label><input type="text" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" autocomplete="off" placeholder="0500" value="${E.clockDigits(dayStart)}" data-change="schedule-base" data-pid="${esc(p.id)}" aria-label="1日の基準時刻（4桁）"></div><div class="note">この運用パターンの1日：<strong>${E.clockString(dayStart)} 〜 ${E.clockString(dayStart+1440)}</strong>。超過する予定も登録できますが、警告を表示します。</div></div>
  ${unavailableUI}
  </section>`;
  if(!p.scheduleEnabled){
@@ -1145,8 +1145,8 @@ function renderScheduler(){
  const status=`<section class="panel section"><div class="row-between"><div><h2>遠征計画</h2><p class="note">合計 ${audit.runs.length}回 · 配置済 ${audit.placed}回 · 未配置 ${audit.missing}回</p></div><div class="row-wrap">${button('schedule-add','＋ 遠征を追加','btn primary',`data-pid="${esc(p.id)}"`)}${button('schedule-sort','艦隊・時刻順','btn',`data-pid="${esc(p.id)}"`)}<span class="chip ${audit.complete&&audit.runs.length?'green':'amber'}">${!audit.runs.length?'未登録':audit.missing?'未配置・要確認':audit.hard.length?'注意事項あり':'時刻割当完了'}</span></div></div>
  <p class="note">遠征の種類・艦隊枠・出発時刻を登録します。開始時刻は900→0900のように3桁入力を補完します。2400・2500などの翌日表記も使えます。基準時刻より前の通常時刻は翌日の出発です。遠征複製は帰投後の操作可能な時刻を使用します。時刻未設定でも収支を計算できます。</p>
  <div class="sumstrip"><span><strong>1日分の獲得期待値：</strong>${['fuel','ammo','steel','bauxite'].map((k,i)=>`${['燃','弾','鋼','ボ'][i]} ${fmt(period.earned[k])}`).join(' ／ ')}</span><span class="muted">${E.formatOccupation(period.occupation.totalMinutes)} / 延べ</span></div>
- <p class="note">この金額は予定が未配置でもプリセット内の全遠征を集計した値です。編成未登録時は補給費を差し引いていません。月次遠征は運用設定で暦月1回までの概算計上となります。</p>
- ${[...new Set(audit.runs.filter(x=>x.exp.monthly&&audit.runs.filter(y=>y.exp.id===x.exp.id).length>1).map(x=>x.exp.name))].map(name=>`<div class="warning">月次遠征「${esc(name)}」が同じプリセットに複数あります。</div>`).join('')}
+ <p class="note">この金額は予定が未配置でも運用パターン内の全遠征を集計した値です。編成未登録時は補給費を差し引いていません。月次遠征は運用設定で暦月1回までの概算計上となります。</p>
+ ${[...new Set(audit.runs.filter(x=>x.exp.monthly&&audit.runs.filter(y=>y.exp.id===x.exp.id).length>1).map(x=>x.exp.name))].map(name=>`<div class="warning">月次遠征「${esc(name)}」が同じ運用パターンに複数あります。</div>`).join('')}
  ${audit.hard.map(x=>`<div class="warning">要確認（登録済み）：${esc(x)}</div>`).join('')}
  ${audit.soft.map(x=>`<div class="notice">艦娘編成の重複：${esc(x)}</div>`).join('')}
  ${audit.runs.filter(x=>x.start!==null&&x.start!==undefined&&x.start!==''&&E.nextAvailableMinute(p,E.dayAbsoluteMinute(x.start,dayStart)+(Number(x.dayOffset)||0)*1440)>E.dayAbsoluteMinute(x.start,dayStart)+(Number(x.dayOffset)||0)*1440).map(x=>`<div class="notice">${esc(x.exp.name)}（${esc(E.clockString(E.dayAbsoluteMinute(x.start,dayStart)+(Number(x.dayOffset)||0)*1440))}発）は、触れない時間帯に出発する設定です。</div>`).join('')}
@@ -1170,13 +1170,13 @@ function renderMappingGroups(rows,monthly,presetId){
 }
 function renderFleetMapping(){
  const preset=presetById(ui.selectedPreset)||state.presets[0];
- if(!preset)return '<div class="empty">プリセットがありません。</div>';
+ if(!preset)return '<div class="empty">運用パターンがありません。</div>';
  return `<div class="stack"><section class="panel section"><div class="sectionhead"><div><h2>編成別の遠征割当</h2><p>艦隊を起点に遠征を登録・編集します。スケジューラーと同じデータを操作します。</p></div></div>
  <div class="preset-list">${state.presets.map(p=>`<button type="button" class="preset-tab ${p.id===preset.id?'selected':''}" data-action="choose-preset" data-pid="${esc(p.id)}">${esc(p.name)}<span>${p.rows.length}種類の遠征</span></button>`).join('')}</div>
  ${renderOccupation(preset)}
  <div class="map-groups">${renderMappingGroups(preset.rows,false,preset.id)}</div>
  <p class="note">この画面で遠征・回数・使用編成を変えるとスケジューラーにも反映されます。編成が未割当でも遠征を登録できます。</p>
- </section><section class="panel section"><details ${ui.monthlyMappingOpen?'open':''}><summary class="map-monthly-summary">月次遠征を編成別に編集（${state.monthlyRows.length}件）</summary><p class="note">月次遠征は月1回の実施とし、日次プリセットの72時間の判定には加えません。</p>
+ </section><section class="panel section"><details ${ui.monthlyMappingOpen?'open':''}><summary class="map-monthly-summary">月次遠征を編成別に編集（${state.monthlyRows.length}件）</summary><p class="note">月次遠征は月1回の実施とし、日次運用パターンの72時間の判定には加えません。</p>
  ${renderMappingGroups(state.monthlyRows,true,'')}
  </details></section></div>`;
 }
@@ -1231,12 +1231,12 @@ function renderOperationRules(plan){
  <div class="divider"></div><div class="operation-rule-row"><div><strong>メンテナンス日</strong><p class="note">通常日から置き換える</p></div>${select('maintenanceId',r.maintenanceId)}</div>
  <div class="operation-rule-row"><label>想定頻度（日／月）</label><input type="number" min="0" max="31" step="1" data-change="operation-rule" data-field="maintenanceCount" value="${esc(r.maintenanceCount)}"></div>
  <div class="divider"></div><h3>追加の例外運用</h3>
- ${(r.extraExceptions||[]).map((x,i)=>`<div class="exception-row"><input type="text" aria-label="例外名" data-change="operation-extra" data-index="${i}" data-field="name" value="${esc(x.name)}"><select aria-label="適用プリセット" data-change="operation-extra" data-index="${i}" data-field="presetId">${options(opts,x.presetId)}</select><select aria-label="置換元" data-change="operation-extra" data-index="${i}" data-field="replaceId">${options(opts,x.replaceId)}</select><input type="number" aria-label="月あたり日数" min="0" max="31" data-change="operation-extra" data-index="${i}" data-field="count" value="${esc(x.count)}">${button('operation-extra-remove','削除','btn tiny danger',`data-index="${i}"`)}</div>`).join('')}
+ ${(r.extraExceptions||[]).map((x,i)=>`<div class="exception-row"><input type="text" aria-label="例外名" data-change="operation-extra" data-index="${i}" data-field="name" value="${esc(x.name)}"><select aria-label="適用運用パターン" data-change="operation-extra" data-index="${i}" data-field="presetId">${options(opts,x.presetId)}</select><select aria-label="置換元" data-change="operation-extra" data-index="${i}" data-field="replaceId">${options(opts,x.replaceId)}</select><input type="number" aria-label="月あたり日数" min="0" max="31" data-change="operation-extra" data-index="${i}" data-field="count" value="${esc(x.count)}">${button('operation-extra-remove','削除','btn tiny danger',`data-index="${i}"`)}</div>`).join('')}
  ${button('operation-extra-add','＋ 例外運用を追加')}<p class="note">適用先・置換元・月あたりの日数を指定します。</p>
  <div class="operation-rule-row"><label>集計の基準日</label><input type="date" data-change="operation-rule" data-field="reference" value="${esc(r.reference)}"></div>
  <p class="note">週間は基準日を含む月～日、月間・年間は基準日の暦月・暦年。未確定メンテ日は見込み日数として按分します。</p>
  <details ${ui.operationDetails?'open':''} class="operation-details"><summary>詳細設定（任意）</summary>
- <label class="check-field"><input type="checkbox" data-change="operation-rule" data-field="advanced" ${r.advanced?'checked':''}> 曜日ごとに個別のプリセットを指定</label>
+ <label class="check-field"><input type="checkbox" data-change="operation-rule" data-field="advanced" ${r.advanced?'checked':''}> 曜日ごとに個別の運用パターンを指定</label>
  ${r.advanced?[1,2,3,4,5,6,0].map(i=>`<div class="operation-rule-row"><label>${days[i]}曜日</label><select data-change="operation-weekday" data-index="${i}">${options([{value:'auto',label:'基本ルール'},...opts],r.weekdays?.[i]??'auto')}</select></div>`).join(''):''}
  <p class="note">個別の日付は曜日・祝日より優先します。メンテ日として確定した日は月間見込みから差し引きます。</p>
  <div class="row-wrap"><input type="date" id="operation-override-date" value="${esc(r.reference)}"><select id="operation-override-preset">${options(opts,r.maintenanceId)}</select>${button('operation-override-add','日付を追加')}</div>
@@ -1258,16 +1258,16 @@ function renderSimple(){
  ${b.rows.map(row=>{const attr=`data-bid="${esc(b.id)}" data-rid="${esc(row.id)}"`;return `<div class="simple-row">${expeditionPicker(row.expId,null,attr)}${numberField('回数',row.count,`min="0" max="200" step="1" data-change="simple-row" data-field="count" ${attr}`,'count')}<label class="check-field"><input type="checkbox" data-change="simple-row" data-field="daihatsu" ${attr} ${row.daihatsu?'checked':''}>大発</label><label class="check-field"><input type="checkbox" data-change="simple-row" data-field="kira" ${attr} ${row.kira?'checked':''}>キラ</label>${button('simple-remove-row','削除','btn tiny danger',attr)}</div>`;}).join('')}
  ${button('simple-add-row','＋ 遠征を追加','btn',`data-bid="${esc(b.id)}"`)}
  <div class="row-wrap" style="margin:14px 0"><strong>×</strong>${numberField('倍率',b.multiplier,`min="0" max="100000" step="1" data-change="simple-block" data-field="multiplier" data-bid="${esc(b.id)}"`,'count')}<span>回分（日数など）</span></div>
- ${simpleTable(calc.results[i])}<div class="row-wrap" style="justify-content:flex-end"><span class="note">この条件を新しい運用プリセットにコピーします。</span>${button('simple-export','スケジューラーへ出力','btn',`data-bid="${esc(b.id)}"`)}</div></section>`).join('')}
+ ${simpleTable(calc.results[i])}<div class="row-wrap" style="justify-content:flex-end"><span class="note">この条件を新しい運用パターンにコピーします。</span>${button('simple-export','スケジューラーへ出力','btn',`data-bid="${esc(b.id)}"`)}</div></section>`).join('')}
  ${button('simple-add-block','＋ 計算条件を追加','btn primary')}<section class="panel section"><h2>全条件の合計</h2>${simpleTable(calc.total)}</section></div>`;
 }
 function renderPlan(){
- const plan=E.computePlan(state,EXP);const preset=presetById(ui.selectedPreset)||state.presets[0];if(!preset) return '<div class="empty">プリセットがありません。</div>';
+ const plan=E.computePlan(state,EXP);const preset=presetById(ui.selectedPreset)||state.presets[0];if(!preset) return '<div class="empty">運用パターンがありません。</div>';
  const dayRows=(state.weekly||[]).map((a,i)=>`<div class="day-row"><select data-change="weekly" data-index="${i}" data-field="presetId">${options(state.presets.map(x=>({value:x.id,label:x.name})),a.presetId)}</select><input type="number" min="0" max="7" step="1" data-change="weekly" data-index="${i}" data-field="days" value="${a.days}" title="日数"><button class="btn tiny danger" data-action="remove-week" data-index="${i}">削除</button></div>`).join('');
  const exRows=(state.exceptions||[]).map((x,i)=>`<div class="exception-row"><input type="text" value="${esc(x.name)}" data-change="exception" data-index="${i}" data-field="name" aria-label="例外名"><select data-change="exception" data-index="${i}" data-field="presetId" title="置換後">${options(state.presets.map(p=>({value:p.id,label:'適用：'+p.name})),x.presetId)}</select><select data-change="exception" data-index="${i}" data-field="replaceId" title="置換元">${options(state.presets.map(p=>({value:p.id,label:'置換元：'+p.name})),x.replaceId)}</select><input type="number" min="0" max="31" step="1" title="月あたり日数" value="${x.count}" data-change="exception" data-index="${i}" data-field="count"><button class="btn tiny danger" data-action="remove-exception" data-index="${i}">削除</button></div>`).join('');
  const sum=plan.perPreset[preset.id];
- return `<div class="stack">${renderOperationRules(plan)}${E.operationRules(state).mode==='legacy'?`<div class="two-col"><section class="panel section"><div class="sectionhead"><div><h2>週間の基本運用</h2><p>各プリセットを1週間に何日使うかだけ指定</p></div>${button('add-week','+ 割当を追加')}</div>${dayRows||'<div class="empty">割当がありません</div>'}<div class="row-between" style="margin-top:12px"><div class="strong">合計 ${fmt(plan.allocDays,0)} / 7日</div><span class="note">7日になるのが目安</span></div><div class="bar"><div class="used" style="width:${Math.min(100,plan.allocDays/7*100)}%"></div></div></section>
- <section class="panel section"><div class="sectionhead"><div><h2>月単位の例外</h2><p>メンテなどは通常日を置き換えて計算</p></div>${button('add-exception','+ 例外を追加')}</div>${exRows||'<div class="empty">例外なし。必要なら追加できます。</div>'}<p class="note">月1回メンテ用プリセットを使う場合、置換元を普段の平日用プリセットにして「1日」と設定します。元の日数より多く置換できません。</p></section></div>`:''}
+ return `<div class="stack">${renderOperationRules(plan)}${E.operationRules(state).mode==='legacy'?`<div class="two-col"><section class="panel section"><div class="sectionhead"><div><h2>週間の基本運用</h2><p>各運用パターンを週に何日使うか指定</p></div>${button('add-week','+ 割当を追加')}</div>${dayRows||'<div class="empty">割当がありません</div>'}<div class="row-between" style="margin-top:12px"><div class="strong">合計 ${fmt(plan.allocDays,0)} / 7日</div><span class="note">7日になるのが目安</span></div><div class="bar"><div class="used" style="width:${Math.min(100,plan.allocDays/7*100)}%"></div></div></section>
+ <section class="panel section"><div class="sectionhead"><div><h2>月単位の例外</h2><p>メンテなどは通常日を置き換えて計算</p></div>${button('add-exception','+ 例外を追加')}</div>${exRows||'<div class="empty">例外なし。必要なら追加できます。</div>'}<p class="note">月1回メンテ用運用パターンを使う場合、置換元を普段の平日用運用パターンにして「1日」と設定します。元の日数より多く置換できません。</p></section></div>`:''}
  </div>`;
 }
 function shipTypeLabel(stype){
@@ -1519,10 +1519,10 @@ function handleClick(e){
    else if(a==='simple-export'&&block){const p={id:uid(),name:String(block.name||'').trim()||'簡易計算から出力',dayStart:300,rows:block.rows.filter(x=>EXP_MAP.has(x.expId)&&x.count>0).map(x=>({...E.simpleExpRow(x,EXP_MAP.get(x.expId),state.settings),id:uid()})),scheduleEnabled:true,schedule:[]};state.presets.push(p);ui.selectedPreset=p.id;ui.tab='scheduler';}
   });return;
  }
- if(a==='migrate-monthly'){if(!confirm('旧月次遠征を新規プリセットに移行します。運用設定で適用日を指定してください。'))return;update(()=>{const p={id:uid(),name:'月次遠征実施日',dayStart:300,rows:state.monthlyRows.map(x=>({...structuredClone(x),id:uid()})),scheduleEnabled:true,schedule:[]};state.presets.push(p);state.monthlyRows=[];ui.selectedPreset=p.id;});return;}
+ if(a==='migrate-monthly'){if(!confirm('旧月次遠征を新規運用パターンに移行します。運用設定で適用日を指定してください。'))return;update(()=>{const p={id:uid(),name:'月次遠征実施日',dayStart:300,rows:state.monthlyRows.map(x=>({...structuredClone(x),id:uid()})),scheduleEnabled:true,schedule:[]};state.presets.push(p);state.monthlyRows=[];ui.selectedPreset=p.id;});return;}
  if(a==='schedule-sort'){update(()=>{const p=presetById(d.pid);if(p)sortScheduleDepartures(p);});return;}
  if(a==='schedule-enable'){update(()=>{const p=presetById(d.pid);if(p){p.scheduleEnabled=true;p.schedule=[];}});return}
- if(a==='schedule-disable'){if(!confirm('このプリセットの時刻と艦隊枠の割当を解除しますか？　遠征と回数は残ります。'))return;update(()=>{const p=presetById(d.pid);if(p){p.scheduleEnabled=false;p.schedule=[];}});return}
+ if(a==='schedule-disable'){if(!confirm('この運用パターンの時刻と艦隊枠の割当を解除しますか？　遠征と回数は残ります。'))return;update(()=>{const p=presetById(d.pid);if(p){p.scheduleEnabled=false;p.schedule=[];}});return}
  if(a==='schedule-add'){update(()=>{const p=presetById(d.pid);if(!p)return;if(!p.scheduleEnabled){p.scheduleEnabled=true;p.schedule=[];}p.rows.push(E.makeRow('05'));});return}
  if(a==='schedule-away-add'){
   update(()=>{const p=presetById(d.pid);if(p){p.unavailablePeriods??=[];p.unavailablePeriods.push({start:540,end:1080});}});return;
@@ -1539,10 +1539,10 @@ function handleClick(e){
  if(a==='schedule-remove'){update(()=>{const p=presetById(d.pid);if(!p)return;const s=p.schedule?.find(x=>x.id===d.sid);if(!s)return;const r=p.rows.find(x=>x.id===s.rowId);p.schedule=p.schedule.filter(x=>x.id!==s.id);if(r){r.count=Math.max(0,r.count-1);if(r.count===0)p.rows=p.rows.filter(x=>x.id!==r.id);}});return}
  update(()=>{
   if(a==='add-preset'||a==='clone-preset'){
-   const current=presetById(ui.selectedPreset);const p=a==='clone-preset'&&current?structuredClone(current):{id:'',name:`プリセット${state.presets.length+1}`,dayStart:300,rows:[]};p.id=uid();if(a==='clone-preset'){p.name+=' のコピー';{const remap=new Map();p.rows.forEach(r=>{const old=r.id;r.id=uid();remap.set(old,r.id)});if(p.schedule)p.schedule.forEach(s=>{s.id=uid();s.rowId=remap.get(s.rowId)||s.rowId});}}state.presets.push(p);ui.selectedPreset=p.id;
+   const current=presetById(ui.selectedPreset);const p=a==='clone-preset'&&current?structuredClone(current):{id:'',name:`運用パターン${state.presets.length+1}`,dayStart:300,rows:[]};p.id=uid();if(a==='clone-preset'){p.name+=' のコピー';{const remap=new Map();p.rows.forEach(r=>{const old=r.id;r.id=uid();remap.set(old,r.id)});if(p.schedule)p.schedule.forEach(s=>{s.id=uid();s.rowId=remap.get(s.rowId)||s.rowId});}}state.presets.push(p);ui.selectedPreset=p.id;
   }else if(a==='remove-preset'){
-   if(state.presets.length<=1){alert('最低1つのプリセットは必要です。');return}
-   if(!confirm('プリセットを削除しますか？週間割当や月間例外の参照も削除します。'))return;
+   if(state.presets.length<=1){alert('最低1つの運用パターンは必要です。');return}
+   if(!confirm('運用パターンを削除しますか？週間割当や月間例外の参照も削除します。'))return;
    state.operationRules??=E.operationRules(state);if(state.operationRules){const r=state.operationRules;for(const k of ['normalId','holidayId','maintenanceId'])if(r[k]===d.pid)r[k]='';r.extraExceptions=(r.extraExceptions||[]).filter(x=>x.presetId!==d.pid&&x.replaceId!==d.pid);for(const map of [r.weekdays||{},r.overrides||{}])for(const k of Object.keys(map))if(map[k]===d.pid)map[k]='';}state.presets=state.presets.filter(p=>p.id!==d.pid);state.weekly=state.weekly.filter(x=>x.presetId!==d.pid);state.exceptions=state.exceptions.filter(x=>x.presetId!==d.pid&&x.replaceId!==d.pid);ui.selectedPreset=state.presets[0].id;
   }else if(a==='add-row'){const p=presetById(d.pid);p?.rows.push(E.makeRow('05'));}
   else if(a==='add-row-for-fleet'){
