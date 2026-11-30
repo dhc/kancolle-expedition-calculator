@@ -833,24 +833,433 @@ const setStorage=(key,x,store)=>{try{store.setItem(key,JSON.stringify(x));}catch
 const readStorage=(key,store)=>{try{return JSON.parse(store.getItem(key))}catch(e){return null}};
 const demo=new URLSearchParams(window.location?.search).get('demo')==='1';
 function sampleSchedule(){
- const sample=E.initial();
- const fleet=parseDeck(JSON.stringify({f1:{
-  s1:{id:487,lv:99,items:{i1:{id:68,rf:6}}},s2:{id:1,lv:70},s3:{id:2,lv:70},s4:{id:6,lv:70}
- }}))[0];
- fleet.name='サンプル遠征艦隊';
- for(const ship of fleet.ships)ship.kira=true;
- sample.fleets.push(fleet);
- const departures=[[['05',450],['02',550]],[['06',480],['05',540]],[['09',480]]];
- for(const [i,preset] of sample.presets.entries()){
-  preset.scheduleEnabled=true;
-  preset.schedule=departures[i].map(([expId,start])=>{
-   const row={...E.makeRow(expId),fleetId:fleet.id,probMode:'fleet',bonusMode:'fleet'};
-   preset.rows.push(row);
-   return {id:uid(),rowId:row.id,slot:'2',start};
+  return E.hydrateShipMaster({
+    "version": 1,
+    "settings": {"commonGreatPct":80},
+    "presets": [
+      {
+        "id": "p1",
+        "name": "平日運用",
+        "dayStart": 420,
+        "rows": [
+          {"id":"js88k24h","expId":"02","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3ewk0sg4m3","expId":"02","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"7jb0fiul","expId":"37","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"o37wrryx","expId":"37","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"fbw1d8pz","expId":"38","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"5h6ty8z8","expId":"38","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"nnu4k3h2","expId":"21","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"t5y1xns7","expId":"21","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"40vjq9yz","expId":"03","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fasc3ehsl","expId":"03","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3favg1lk13","expId":"03","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"26mzocx7","expId":"A1","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"n46w9tbi","expId":"A1","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"5j85py8z","expId":"21","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"qc9zrsas","expId":"38","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"93d23eqc","expId":"37","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"tch04rxb","expId":"02","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"fgslu5a5","expId":"06","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"d16jgqg6","expId":"17","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"gosrd1qg","expId":"37","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"5jf8gj8w","expId":"38","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"vt7lxbtn","expId":"21","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0}
+        ],
+        "scheduleEnabled": true,
+        "schedule": [
+          {"id":"mx3ewgwdg96j","rowId":"js88k24h","slot":"2","start":470,"dayOffset":0},
+          {"id":"mx3ewk0sud04","rowId":"mx3ewk0sg4m3","slot":"2","start":500,"dayOffset":0},
+          {"id":"mx3f0o7wl6g7","rowId":"7jb0fiul","slot":"2","start":535,"dayOffset":0},
+          {"id":"mx3f0tv0r7mf","rowId":"o37wrryx","slot":"2","start":765,"dayOffset":0},
+          {"id":"mx3f0z9usz26","rowId":"fbw1d8pz","slot":"3","start":535,"dayOffset":0},
+          {"id":"mx3f11kyv78j","rowId":"5h6ty8z8","slot":"3","start":770,"dayOffset":0},
+          {"id":"mx3f3c7qf1de","rowId":"nnu4k3h2","slot":"4","start":535,"dayOffset":0},
+          {"id":"mx3f3ekuko65","rowId":"t5y1xns7","slot":"4","start":765,"dayOffset":0},
+          {"id":"mx3fa6caoq6b","rowId":"40vjq9yz","slot":"3","start":470,"dayOffset":0},
+          {"id":"mx3fasc3ogud","rowId":"mx3fasc3ehsl","slot":"3","start":490,"dayOffset":0},
+          {"id":"mx3favg1pi68","rowId":"mx3favg1lk13","slot":"3","start":510,"dayOffset":0},
+          {"id":"mx3fbanq12wu","rowId":"26mzocx7","slot":"4","start":470,"dayOffset":0},
+          {"id":"mx3fbcss3dd6","rowId":"n46w9tbi","slot":"4","start":505,"dayOffset":0},
+          {"id":"mx3fesagcvwo","rowId":"5j85py8z","slot":"4","start":20,"dayOffset":0},
+          {"id":"mx3ffak4pt7s","rowId":"qc9zrsas","slot":"3","start":25,"dayOffset":0},
+          {"id":"mx3firum6156","rowId":"93d23eqc","slot":"2","start":25,"dayOffset":0},
+          {"id":"mx3fj5iigtef","rowId":"tch04rxb","slot":"2","start":1215,"dayOffset":0},
+          {"id":"mx3fjehqfy74","rowId":"fgslu5a5","slot":"3","start":1215,"dayOffset":0},
+          {"id":"mx3fjnik2bx9","rowId":"d16jgqg6","slot":"4","start":1220,"dayOffset":0},
+          {"id":"mx3fjts6guyf","rowId":"gosrd1qg","slot":"2","start":1275,"dayOffset":0},
+          {"id":"mx3fjxc8bke1","rowId":"5jf8gj8w","slot":"3","start":1275,"dayOffset":0},
+          {"id":"mx3fk5qn4lhm","rowId":"vt7lxbtn","slot":"4","start":1295,"dayOffset":0}
+        ],
+        "unavailablePeriods": [
+          {"start":540,"end":720},
+          {"start":780,"end":1200},
+          {"start":60,"end":420}
+        ]
+      },
+      {
+        "id": "p2",
+        "name": "休日運用",
+        "dayStart": 420,
+        "rows": [
+          {"id":"mx3fqxr639p0","expId":"37","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fqxr69ha2","expId":"38","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fqxr6fsts","expId":"38","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fqxr64doa","expId":"37","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"0eeycuu6","expId":"21","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"nu9pwvp1","expId":"21","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0}
+        ],
+        "scheduleEnabled": true,
+        "schedule": [
+          {"id":"mx3fqxr61wok","rowId":"mx3fqxr639p0","slot":"2","start":535,"dayOffset":0},
+          {"id":"mx3fqxr6oqt7","rowId":"mx3fqxr64doa","slot":"2","start":25,"dayOffset":0},
+          {"id":"mx3fqxr6vspf","rowId":"mx3fqxr69ha2","slot":"3","start":535,"dayOffset":0},
+          {"id":"mx3fqxr6jcz5","rowId":"mx3fqxr6fsts","slot":"3","start":25,"dayOffset":0},
+          {"id":"mx3fvlbldazt","rowId":"0eeycuu6","slot":"4","start":535,"dayOffset":0},
+          {"id":"mx3fvo9zqsx5","rowId":"nu9pwvp1","slot":"4","start":30,"dayOffset":0}
+        ],
+        "unavailablePeriods": [
+          {"start":60,"end":420}
+        ]
+      },
+      {
+        "id": "p3",
+        "name": "メンテ日",
+        "dayStart": 420,
+        "rows": [
+          {"id":"mx3fpjqitgj8","expId":"02","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqir22l","expId":"02","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqiurtd","expId":"37","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqicntg","expId":"38","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqi8g5v","expId":"21","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqil6cx","expId":"03","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqi1v4o","expId":"03","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqih4r7","expId":"03","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqiv1ha","expId":"A1","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqi1plu","expId":"A1","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqiha8f","expId":"21","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqiik8a","expId":"38","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqiu5ik","expId":"37","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqi5y4b","expId":"02","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqiaa9k","expId":"06","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqiu8jn","expId":"17","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqil785","expId":"37","count":1,"fleetId":"mx3eomas2zfu","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqi77cy","expId":"38","count":1,"fleetId":"mx3eomas3h5w","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0},
+          {"id":"mx3fpjqi1zw0","expId":"21","count":1,"fleetId":"mx3eomas5v81","probMode":"fleet","greatPct":0,"bonusMode":"fleet","bonusPct":0,"costMode":"fleet","costFuel":0,"costAmmo":0}
+        ],
+        "scheduleEnabled": true,
+        "schedule": [
+          {"id":"mx3fpjqi5fvc","rowId":"mx3fpjqitgj8","slot":"2","start":470,"dayOffset":0},
+          {"id":"mx3fpjqi6p4u","rowId":"mx3fpjqir22l","slot":"2","start":500,"dayOffset":0},
+          {"id":"mx3fpjqias5b","rowId":"mx3fpjqiurtd","slot":"2","start":535,"dayOffset":0},
+          {"id":"mx3fpjqi7z06","rowId":"mx3fpjqi5y4b","slot":"2","start":1215,"dayOffset":0},
+          {"id":"mx3fpjqialb8","rowId":"mx3fpjqil785","slot":"2","start":1275,"dayOffset":0},
+          {"id":"mx3fpjqi2jty","rowId":"mx3fpjqiu5ik","slot":"2","start":25,"dayOffset":0},
+          {"id":"mx3fpjqi93bc","rowId":"mx3fpjqil6cx","slot":"3","start":470,"dayOffset":0},
+          {"id":"mx3fpjqi0lr4","rowId":"mx3fpjqi1v4o","slot":"3","start":490,"dayOffset":0},
+          {"id":"mx3fpjqi3v43","rowId":"mx3fpjqih4r7","slot":"3","start":510,"dayOffset":0},
+          {"id":"mx3fpjqica14","rowId":"mx3fpjqicntg","slot":"3","start":535,"dayOffset":0},
+          {"id":"mx3fpjqirinx","rowId":"mx3fpjqiaa9k","slot":"3","start":1215,"dayOffset":0},
+          {"id":"mx3fpjqioyo0","rowId":"mx3fpjqi77cy","slot":"3","start":1275,"dayOffset":0},
+          {"id":"mx3fpjqiiq42","rowId":"mx3fpjqiik8a","slot":"3","start":25,"dayOffset":0},
+          {"id":"mx3fpjqivy39","rowId":"mx3fpjqiv1ha","slot":"4","start":470,"dayOffset":0},
+          {"id":"mx3fpjqioqjf","rowId":"mx3fpjqi1plu","slot":"4","start":505,"dayOffset":0},
+          {"id":"mx3fpjqivjdj","rowId":"mx3fpjqi8g5v","slot":"4","start":535,"dayOffset":0},
+          {"id":"mx3fpjqina97","rowId":"mx3fpjqiu8jn","slot":"4","start":1220,"dayOffset":0},
+          {"id":"mx3fpjqic5je","rowId":"mx3fpjqi1zw0","slot":"4","start":1295,"dayOffset":0},
+          {"id":"mx3fpjqitu9g","rowId":"mx3fpjqiha8f","slot":"4","start":20,"dayOffset":0}
+        ],
+        "unavailablePeriods": [
+          {"start":540,"end":1200},
+          {"start":60,"end":420}
+        ]
+      },
+      {
+        "id": "mx3fw9pfas0p",
+        "name": "マンスリー消化日",
+        "dayStart": 420,
+        "rows": []
+      }
+    ],
+    "weekly": [
+      {"presetId":"p1","days":5},
+      {"presetId":"p2","days":2}
+    ],
+    "exceptions": [],
+    "monthlyRows": [],
+    "fleets": [
+      {
+        "id": "mx3eomas2zfu",
+        "name": "遠征艦隊2",
+        "ships": [
+          {
+            "id": "mx3eomasb4ex",
+            "shipId": "696",
+            "overrides": {},
+            "level": 97,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":75,"rf":0,"slot":"i1"},
+              {"id":75,"rf":0,"slot":"i2"}
+            ]
+          },
+          {
+            "id": "mx3eomasztc4",
+            "shipId": "702",
+            "overrides": {},
+            "level": 93,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":75,"rf":0,"slot":"i1"},
+              {"id":75,"rf":0,"slot":"i2"}
+            ]
+          },
+          {
+            "id": "mx3eomas9g53",
+            "shipId": "322",
+            "overrides": {},
+            "level": 94,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":75,"rf":0,"slot":"i1"},
+              {"id":75,"rf":0,"slot":"i2"}
+            ]
+          },
+          {
+            "id": "mx3eomasnxiq",
+            "shipId": "246",
+            "overrides": {},
+            "level": 95,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":75,"rf":0,"slot":"i1"},
+              {"id":75,"rf":0,"slot":"i2"},
+              {"id":29,"rf":0,"slot":"i3"}
+            ]
+          },
+          {
+            "id": "mx3eomas6gu4",
+            "shipId": "489",
+            "overrides": {},
+            "level": 98,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":68,"rf":9,"slot":"i1"},
+              {"id":68,"rf":9,"slot":"i2"},
+              {"id":68,"rf":9,"slot":"i3"}
+            ]
+          },
+          {
+            "id": "mx3eomasvfdd",
+            "shipId": "464",
+            "overrides": {},
+            "level": 98,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":193,"rf":0,"slot":"i1"},
+              {"id":193,"rf":0,"slot":"i2"},
+              {"id":193,"rf":0,"slot":"i3"}
+            ]
+          }
+        ],
+        "extraEquipment": {}
+      },
+      {
+        "id": "mx3eomas3h5w",
+        "name": "遠征艦隊3",
+        "ships": [
+          {
+            "id": "mx3eomaslxg7",
+            "shipId": "139",
+            "overrides": {},
+            "level": 98,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":75,"rf":0,"slot":"i1"},
+              {"id":75,"rf":0,"slot":"i2"}
+            ]
+          },
+          {
+            "id": "mx3eomas0e29",
+            "shipId": "695",
+            "overrides": {},
+            "level": 92,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":75,"rf":0,"slot":"i1"},
+              {"id":75,"rf":0,"slot":"i2"}
+            ]
+          },
+          {
+            "id": "mx3eomasa9ui",
+            "shipId": "327",
+            "overrides": {},
+            "level": 92,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":75,"rf":0,"slot":"i1"},
+              {"id":75,"rf":0,"slot":"i2"},
+              {"id":131,"rf":4,"slot":"ix"}
+            ]
+          },
+          {
+            "id": "mx3eomasj2ds",
+            "shipId": "328",
+            "overrides": {},
+            "level": 92,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":75,"rf":0,"slot":"i1"},
+              {"id":75,"rf":0,"slot":"i2"}
+            ]
+          },
+          {
+            "id": "mx3eomasrtwe",
+            "shipId": "468",
+            "overrides": {},
+            "level": 98,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":193,"rf":6,"slot":"i1"},
+              {"id":193,"rf":6,"slot":"i2"},
+              {"id":193,"rf":6,"slot":"i3"}
+            ]
+          },
+          {
+            "id": "mx3eomas3jws",
+            "shipId": "915",
+            "overrides": {},
+            "level": 99,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":68,"rf":9,"slot":"i1"},
+              {"id":68,"rf":9,"slot":"i2"},
+              {"id":68,"rf":9,"slot":"i3"}
+            ]
+          }
+        ],
+        "extraEquipment": {}
+      },
+      {
+        "id": "mx3eomas5v81",
+        "name": "遠征艦隊4",
+        "ships": [
+          {
+            "id": "mx3eomasngbx",
+            "shipId": "216",
+            "overrides": {},
+            "level": 98,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":75,"rf":0,"slot":"i1"},
+              {"id":75,"rf":0,"slot":"i2"}
+            ]
+          },
+          {
+            "id": "mx3eomasj50r",
+            "shipId": "708",
+            "overrides": {},
+            "level": 91,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":75,"rf":0,"slot":"i1"},
+              {"id":75,"rf":0,"slot":"i2"}
+            ]
+          },
+          {
+            "id": "mx3eomasqdag",
+            "shipId": "239",
+            "overrides": {},
+            "level": 95,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":75,"rf":0,"slot":"i1"},
+              {"id":75,"rf":0,"slot":"i2"}
+            ]
+          },
+          {
+            "id": "mx3eomaswabv",
+            "shipId": "240",
+            "overrides": {},
+            "level": 95,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":75,"rf":0,"slot":"i1"},
+              {"id":75,"rf":0,"slot":"i2"}
+            ]
+          },
+          {
+            "id": "mx3eomas1mwu",
+            "shipId": "951",
+            "overrides": {},
+            "level": 81,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":68,"rf":9,"slot":"i1"},
+              {"id":68,"rf":9,"slot":"i2"},
+              {"id":68,"rf":10,"slot":"i3"}
+            ]
+          },
+          {
+            "id": "mx3eomas8rt6",
+            "shipId": "716",
+            "overrides": {},
+            "level": 98,
+            "married": false,
+            "kira": false,
+            "items": [
+              {"id":193,"rf":6,"slot":"i1"},
+              {"id":193,"rf":6,"slot":"i2"},
+              {"id":193,"rf":7,"slot":"i3"}
+            ]
+          }
+        ],
+        "extraEquipment": {}
+      }
+    ],
+    "simpleBlocks": [
+      {
+        "id": "mwz394021atr",
+        "name": "",
+        "multiplier": 1,
+        "rows": [
+          {"id":"mwz394026vze","expId":"02","count":1,"daihatsu":false,"kira":false}
+        ]
+      }
+    ],
+    "operationRules": {
+      "mode": "calendar",
+      "normalId": "p1",
+      "holidayId": "p2",
+      "maintenanceId": "p3",
+      "maintenanceCount": 1,
+      "daysOff": [0,6],
+      "holidays": true,
+      "reference": "2026-11-30",
+      "advanced": false,
+      "weekdays": {},
+      "overrides": {},
+      "extraExceptions": [
+        {"name":"例外運用","presetId":"mx3fw9pfas0p","replaceId":"p2","count":0}
+      ]
+    }
   });
- }
- sample.exceptions=[{id:uid(),name:'月1回メンテ',presetId:'p3',replaceId:'p1',count:1}];
- return sample;
 }
 const blankState=()=>demo?sampleSchedule():E.initial();
 let state=demo?blankState():readStorage(STORAGE,LS);
