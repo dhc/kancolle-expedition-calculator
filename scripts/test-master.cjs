@@ -111,7 +111,7 @@ const fleetWithKira=(count,kira,level=99,drums=[])=>({
  ships:Array.from({length:count},(_,i)=>({kira:i<kira,level,
   items:Array.from({length:drums[i]||0},()=>({id:75}))}))
 });
-const probability=(id,fleet)=>E.getProb(auto,fleet,80,{id}).value;
+const probability=(id,fleet)=>E.getProb(auto,fleet,{id}).value;
 for(const [count,expected] of [[2,.51],[3,.66],[4,.81],[5,.96],[6,1]]){
  assert.equal(probability('01',fleetWithKira(count,count)),expected);
 }
@@ -128,10 +128,12 @@ assert.equal(probability('A2',fleetWithKira(4,4,127)),.99);
 assert.equal(probability('A2',fleetWithKira(4,4,128)),1);
 assert.equal(probability('D2',fleetWithKira(5,5,33)),1);
 assert.equal(probability('32',fleetWithKira(3,0)),.35);
-assert.equal(probability('D1',{ships:[{kira:false}]}),.8);
-assert.equal(probability('A2',null),.8);
-assert.equal(E.getProb({probMode:'common'},fleetWithKira(6,6),71,{id:'02'}).value,.71);
-assert.equal(E.getProb({probMode:'manual',greatPct:42},fleetWithKira(6,6),80,{id:'02'}).value,.42);
+assert.equal(probability('D1',{ships:[{kira:false}]}),0);
+assert.equal(probability('A2',null),0);
+assert.equal(E.getProb({probMode:'common'},fleetWithKira(6,6),{id:'02'}).value,1);
+assert.equal(E.getProb({probMode:'common'},null,{id:'02'}).value,0);
+assert.equal(E.getProb({probMode:'fleet'},{ships:[]},{id:'02'}).value,0);
+assert.equal(E.getProb({probMode:'manual',greatPct:42},null,{id:'02'}).value,.42);
 assert.equal(E.simpleExpRow({kira:true},{id:'41'},{commonGreatPct:71}).greatPct,71);
 assert.equal(E.simpleExpRow({kira:false},{id:'41'},{commonGreatPct:71}).greatPct,0);
 console.log('Expedition great-success formulas, thresholds, and common/manual settings: OK');
