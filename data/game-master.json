@@ -1,7 +1,7 @@
 {
   "schema": 4,
   "source": "https://raw.githubusercontent.com/kcwiki/kancolle-data/master/api/api_start2.json",
-  "sourceSha": "f0bb7d936f2293aac50e14c9db460448b9a3bb9f",
+  "sourceSha": "3d920f0065d2bfc2ba5a540d72ac3d7dc0f75b9c",
   "types": {
     "1": "海防艦",
     "2": "駆逐艦",
@@ -2443,7 +2443,7 @@
       2,
       15,
       20,
-      "final",
+      "middle",
       3,
       false
     ],
@@ -3183,7 +3183,7 @@
       2,
       15,
       20,
-      "final",
+      "middle",
       3,
       false
     ],
@@ -3413,7 +3413,7 @@
       2,
       15,
       20,
-      "final",
+      "middle",
       3,
       false
     ],
@@ -3423,7 +3423,7 @@
       2,
       15,
       20,
-      "final",
+      "middle",
       3,
       false
     ],
@@ -3843,7 +3843,7 @@
       14,
       10,
       25,
-      "final",
+      "middle",
       2,
       false
     ],
@@ -7248,6 +7248,46 @@
       true
     ],
     [
+      754,
+      "伊58改哨",
+      14,
+      15,
+      25,
+      "final",
+      3,
+      false
+    ],
+    [
+      755,
+      "嵐改襲",
+      2,
+      15,
+      20,
+      "final",
+      4,
+      true
+    ],
+    [
+      756,
+      "萩風改偵",
+      2,
+      15,
+      20,
+      "final",
+      4,
+      true
+    ],
+    [
+      757,
+      "五月雨改補",
+      2,
+      15,
+      20,
+      "final",
+      4,
+      true
+    ],
+    [
       877,
       "Conte di Cavour",
       9,
@@ -8166,6 +8206,16 @@
       "final",
       3,
       false
+    ],
+    [
+      980,
+      "時津風改二",
+      2,
+      20,
+      20,
+      "final",
+      3,
+      true
     ],
     [
       981,

@@ -1,9 +1,9 @@
 {
   "schema": 4,
   "source": "https://raw.githubusercontent.com/kcwiki/kancolle-data/master/api/api_start2.json",
-  "sourceSha": "f0bb7d936f2293aac50e14c9db460448b9a3bb9f",
+  "sourceSha": "3d920f0065d2bfc2ba5a540d72ac3d7dc0f75b9c",
   "counts": {
-    "ships": 870,
+    "ships": 875,
     "types": 22,
     "equipment": 742,
     "expeditions": 63
